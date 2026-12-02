@@ -1,6 +1,8 @@
-package com.ledger_core.ledger_core.accounts.infrastructure.v2;
+package com.ledger_core.ledger_core.v2.accounts.repository;
 
-import com.ledger_core.ledger_core.accounts.domain.v2.*;
+import com.ledger_core.ledger_core.v2.accounts.domain.Account;
+import com.ledger_core.ledger_core.v2.accounts.domain.AccountType;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
@@ -9,8 +11,13 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Account repository v2 for tenant based persistence. 
+ *
+ * @author amanfoundongithub
+ * @version 2.1.0
+ */
 public interface AccountRepositoryV2 extends MongoRepository<Account, String> {
-
 
     Optional<Account> findByIdAndTenantId(String id, String tenantId);
     Optional<Account> findByTenantIdAndCode(String tenantId, String code);
