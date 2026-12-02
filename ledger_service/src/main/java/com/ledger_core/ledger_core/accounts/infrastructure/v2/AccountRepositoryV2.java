@@ -9,7 +9,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
-public interface AccountRepository extends MongoRepository<Account, String> {
+public interface AccountRepositoryV2 extends MongoRepository<Account, String> {
 
 
     Optional<Account> findByIdAndTenantId(String id, String tenantId);
@@ -26,6 +26,8 @@ public interface AccountRepository extends MongoRepository<Account, String> {
     Page<Account>     findByTenantId(String tenantId, Pageable pageable);
     Page<Account>     findByTenantIdAndActive(String tenantId, boolean active, Pageable pageable);
     Page<Account>     findByTenantIdAndType(String tenantId, AccountType type, Pageable pageable);
+    Page<Account>     findByTenantIdAndTypeAndActive(String tenantId, AccountType type, boolean active, Pageable pageable);
+    List<Account>     findByTenantIdAndActiveTrueOrderByCodeAsc(String tenantId);
     boolean           existsByTenantIdAndCode(String tenantId, String code);
     boolean           existsByTenantIdAndParentId(String tenantId, String parentId);
 
