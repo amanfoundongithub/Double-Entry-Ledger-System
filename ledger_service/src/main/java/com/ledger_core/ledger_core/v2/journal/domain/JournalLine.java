@@ -13,18 +13,20 @@ import java.util.Objects;
  * A validated journal entry line containing its account, posting amounts, and
  * optional cash flow and metadata details.
  *
- * @param lineNumber The positive, one-based position of the line in its entry.
- * @param accountId The identifier of the account receiving the posting.
- * @param accountCode The code of the account receiving the posting.
- * @param accountName The name of the account receiving the posting.
- * @param accountType The type of the account receiving the posting.
- * @param debitAmount The debit amount, or zero when absent.
- * @param creditAmount The credit amount, or zero when absent.
- * @param memo An optional line description.
- * @param cashFlowCategory The cash flow classification, defaulting to {@link CashFlowCategory#NONE}.
- * @param metadata Additional line metadata.
+ * @param lineNumber       The positive, one-based position of the line in its
+ *                         entry.
+ * @param accountId        The identifier of the account receiving the posting.
+ * @param accountCode      The code of the account receiving the posting.
+ * @param accountName      The name of the account receiving the posting.
+ * @param accountType      The type of the account receiving the posting.
+ * @param debitAmount      The debit amount, or zero when absent.
+ * @param creditAmount     The credit amount, or zero when absent.
+ * @param memo             An optional line description.
+ * @param cashFlowCategory The cash flow classification, defaulting to
+ *                         {@link CashFlowCategory#NONE}.
+ * @param metadata         Additional line metadata.
  * @author amanfoundongithub
- * @version 2.1.0
+ * @version 2.1.1
  */
 public record JournalLine(
         int lineNumber,
@@ -36,14 +38,13 @@ public record JournalLine(
         MonetaryAmount creditAmount,
         String memo,
         CashFlowCategory cashFlowCategory,
-        Map<String, String> metadata
-) {
+        Map<String, String> metadata) {
     /**
      * Validates the line and normalizes optional amounts, cash flow category,
      * and metadata.
      *
-     * @throws DomainException If the line number is invalid or both/neither
-     *                         posting amounts are positive.
+     * @throws DomainException      If the line number is invalid or both/neither
+     *                              posting amounts are positive.
      * @throws NullPointerException If a required account field is null.
      */
     public JournalLine {
@@ -94,18 +95,18 @@ public record JournalLine(
     }
 
     /**
-     * Creates an exact mirrored line swapping Debit and Credit for transaction reversals.
+     * Creates a mirrored line with debit and credit amounts swapped.
      *
-     * @param newIndex The line number to assign to the reversed copy.
-     * @return A copy with debit and credit amounts swapped and a reversal memo.
+     * @param newLineNumber The line number to assign to the reversed copy.
+     * @return A copy with swapped amounts and a reversal memo.
      */
-    public JournalLine reversedCopy(int newIndex) {
-        String reversedMemo = memo != null && !memo.isBlank()
+    public JournalLine reversedCopy(int newLineNumber) {
+        String reversedMemo = (memo != null && !memo.isBlank())
                 ? "Reversal: " + memo
                 : "Reversal";
 
         return new JournalLine(
-                newIndex,
+                newLineNumber,
                 accountId,
                 accountCode,
                 accountName,
@@ -114,7 +115,6 @@ public record JournalLine(
                 debitAmount,
                 reversedMemo,
                 cashFlowCategory,
-                metadata
-        );
+                metadata);
     }
 }
