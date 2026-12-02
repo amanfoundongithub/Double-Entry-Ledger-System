@@ -1,6 +1,6 @@
-package com.ledger_core.ledger_core.templates.infrastructure;
+package com.ledger_core.ledger_core.v1.templates.infrastructure;
 
-import com.ledger_core.ledger_core.templates.domain.TemplateCategory;
+import com.ledger_core.ledger_core.v1.templates.domain.TemplateCategory;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.mongodb.repository.MongoRepository;

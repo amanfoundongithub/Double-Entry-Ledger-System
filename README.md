@@ -35,13 +35,10 @@ LedgerCore is an accrual-based, double-entry general ledger. A Spring Boot REST 
 │   └── Dockerfile
 └── ledger_service/
     ├── src/main/java/com/ledger_core/ledger_core/
-    │   ├── accounts/       # Existing API
-    │   ├── idempotency/    # Existing API
-    │   ├── journal/        # Existing API
-    │   ├── periods/        # Existing API
-    │   ├── reporting/      # Existing API
-    │   ├── templates/
-    │   └── v2/             # Versioned accounts, journal, periods, reporting, and idempotency
+    │   ├── shared/         # Cross-version infrastructure and domain support
+    │   ├── v1/             # V1 accounts, journal, periods, reporting, templates, idempotency
+    │   ├── v2/             # V2 accounts, journal, periods, reporting, idempotency
+    │   └── outbox/         # Shared event outbox
     └── Dockerfile
 ```
 

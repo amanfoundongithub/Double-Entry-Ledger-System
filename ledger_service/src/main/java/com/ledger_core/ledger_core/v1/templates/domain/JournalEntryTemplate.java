@@ -1,4 +1,4 @@
-package com.ledger_core.ledger_core.templates.domain;
+package com.ledger_core.ledger_core.v1.templates.domain;
 
 import java.time.Instant;
 import java.time.LocalDate;
