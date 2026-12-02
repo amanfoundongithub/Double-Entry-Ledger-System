@@ -1,14 +1,15 @@
-package com.ledger_core.ledger_core.accounts.domain.v2;
+package com.ledger_core.ledger_core.v2.accounts.domain;
 
 import java.util.Arrays;
 import java.util.Optional;
 
 /**
  * The type of an account in the ledger. Each account type has a default normal
- * side and belongs to a financial statement.
+ * side and belongs to a financial statement. This enum takes care of all such 
+ * things.
  *
  * @author amanfoundongithub
- * @version 2.0.0
+ * @version 2.1.0
  */
 public enum AccountType {
 
