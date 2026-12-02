@@ -1,0 +1,308 @@
+{
+  "info": {
+    "_postman_id": "bcbbf28b-28b3-4f07-9a9e-4e7b73087957",
+    "name": "Ledger Accounting Periods API v2",
+    "description": "Postman collection for v2 accounting-period creation, lifecycle transitions, and queries. Configure baseUrl, tenantId, fiscalYear, periodNumber, startDate, endDate, and lookupDate. Run Create period first. Lock period is irreversible and must be run last; the collection closes the period again before locking it.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5555",
+      "type": "string"
+    },
+    {
+      "key": "tenantId",
+      "value": "demo-tenant",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "postman-user",
+      "type": "string"
+    },
+    {
+      "key": "periodCode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "fiscalYear",
+      "value": "2026",
+      "type": "string"
+    },
+    {
+      "key": "periodNumber",
+      "value": "12",
+      "type": "string"
+    },
+    {
+      "key": "startDate",
+      "value": "2026-12-01T00:00:00Z",
+      "type": "string"
+    },
+    {
+      "key": "endDate",
+      "value": "2027-01-01T00:00:00Z",
+      "type": "string"
+    },
+    {
+      "key": "lookupDate",
+      "value": "2026-12-15T12:00:00Z",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Create period",
+      "description": "Creates an OPEN period. A unique fiscal year and period number are required for the tenant.",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('periodCode', 'PM-' + Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Period created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "if (pm.response.code === 201) {",
+              "    const period = pm.response.json();",
+              "    if (period.periodCode) pm.collectionVariables.set('periodCode', period.periodCode);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          },
+          {
+            "key": "X-User-ID",
+            "value": "{{userId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"periodCode\": \"{{periodCode}}\",\n  \"name\": \"Postman Test Period\",\n  \"fiscalYear\": {{fiscalYear}},\n  \"periodNumber\": {{periodNumber}},\n  \"startDate\": \"{{startDate}}\",\n  \"endDate\": \"{{endDate}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v2/periods"
+      }
+    },
+    {
+      "name": "Get period by code",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v2/periods/{{periodCode}}"
+      }
+    },
+    {
+      "name": "List periods",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v2/periods?status=OPEN&page=0&size=24&sort=startDate,desc"
+      }
+    },
+    {
+      "name": "List periods by fiscal year",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v2/periods/fiscal-year/{{fiscalYear}}"
+      }
+    },
+    {
+      "name": "Resolve period by date",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v2/periods/lookup?date={{lookupDate}}"
+      }
+    },
+    {
+      "name": "Start adjustments",
+      "description": "Transitions the created OPEN period to ADJUSTING.",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          },
+          {
+            "key": "X-User-ID",
+            "value": "{{userId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Starting Postman adjustment testing\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v2/periods/{{periodCode}}/start-adjustments"
+      }
+    },
+    {
+      "name": "Close period",
+      "description": "Closes the period after adjustment testing.",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          },
+          {
+            "key": "X-User-ID",
+            "value": "{{userId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Closing Postman test period\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v2/periods/{{periodCode}}/close"
+      }
+    },
+    {
+      "name": "Reopen period",
+      "description": "Reopens the closed period. The period is closed again by the following request before it is locked.",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          },
+          {
+            "key": "X-User-ID",
+            "value": "{{userId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Reopening Postman test period for audit\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v2/periods/{{periodCode}}/reopen"
+      }
+    },
+    {
+      "name": "Close period before lock",
+      "description": "The lock transition only accepts CLOSED periods.",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          },
+          {
+            "key": "X-User-ID",
+            "value": "{{userId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Closing period before final lock\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v2/periods/{{periodCode}}/close"
+      }
+    },
+    {
+      "name": "Lock period",
+      "description": "Permanently locks the CLOSED period. This is irreversible; run this last.",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          },
+          {
+            "key": "X-User-ID",
+            "value": "{{userId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v2/periods/{{periodCode}}/lock"
+      }
+    }
+  ]
+}
