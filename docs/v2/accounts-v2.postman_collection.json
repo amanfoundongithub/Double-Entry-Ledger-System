@@ -1,0 +1,364 @@
+{
+  "info": {
+    "_postman_id": "d23c02a8-88e3-4f34-9295-2f4b77a2f101",
+    "name": "Ledger Accounts API v2",
+    "description": "Postman collection for all account v2 endpoints. Run Create account first; it stores accountId and accountCode for subsequent requests. Configure baseUrl and tenantId before running.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5555",
+      "type": "string"
+    },
+    {
+      "key": "tenantId",
+      "value": "demo-tenant",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "postman-user",
+      "type": "string"
+    },
+    {
+      "key": "accountId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "accountCode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "createCode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "startDate",
+      "value": "2026-01-01",
+      "type": "string"
+    },
+    {
+      "key": "endDate",
+      "value": "2026-12-31",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Create account",
+      "description": "Creates a test asset account and saves its ID and code as collection variables.",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('createCode', 'PMA-' + Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Account created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "if (pm.response.code === 201) {",
+              "    const account = pm.response.json();",
+              "    if (account.id) pm.collectionVariables.set('accountId', account.id);",
+              "    if (account.code) pm.collectionVariables.set('accountCode', account.code);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          },
+          {
+            "key": "X-User-ID",
+            "value": "{{userId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"{{createCode}}\",\n  \"name\": \"Postman Test Account\",\n  \"type\": \"ASSET\",\n  \"normalSide\": \"DEBIT\",\n  \"cashFlowCategory\": \"NONE\",\n  \"cashEquivalent\": false,\n  \"contra\": false,\n  \"currency\": \"INR\",\n  \"description\": \"Created by the Accounts API v2 Postman collection\",\n  \"parentId\": null,\n  \"allowDirectPosting\": true,\n  \"systemAccount\": false,\n  \"metadata\": {},\n  \"reason\": \"Postman API test account\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v2/accounts"
+      }
+    },
+    {
+      "name": "Get account by ID",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v2/accounts/{{accountId}}"
+      }
+    },
+    {
+      "name": "Get account by code",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v2/accounts/code/{{accountCode}}"
+      }
+    },
+    {
+      "name": "List accounts",
+      "description": "Exercises account type, active-only, and pageable filters.",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v2/accounts?type=ASSET&activeOnly=true&page=0&size=50&sort=code,asc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v2",
+            "accounts"
+          ],
+          "query": [
+            {
+              "key": "type",
+              "value": "ASSET"
+            },
+            {
+              "key": "activeOnly",
+              "value": "true"
+            },
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "50"
+            },
+            {
+              "key": "sort",
+              "value": "code,asc"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get chart of accounts tree",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v2/accounts/tree"
+      }
+    },
+    {
+      "name": "Update account",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          },
+          {
+            "key": "X-User-ID",
+            "value": "{{userId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Test Account Updated\",\n  \"description\": \"Updated by the Accounts API v2 Postman collection\",\n  \"cashFlowCategory\": \"OPERATING\",\n  \"cashEquivalent\": false,\n  \"allowDirectPosting\": true,\n  \"metadata\": {\n    \"source\": \"postman\"\n  },\n  \"reason\": \"Testing account update\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v2/accounts/{{accountId}}"
+      }
+    },
+    {
+      "name": "Get account audit history",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v2/accounts/{{accountId}}/audit-logs?page=0&size=20&sort=timestamp,desc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v2",
+            "accounts",
+            "{{accountId}}",
+            "audit-logs"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "20"
+            },
+            {
+              "key": "sort",
+              "value": "timestamp,desc"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get account ledger",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v2/accounts/{{accountId}}/ledger?startDate={{startDate}}&endDate={{endDate}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v2",
+            "accounts",
+            "{{accountId}}",
+            "ledger"
+          ],
+          "query": [
+            {
+              "key": "startDate",
+              "value": "{{startDate}}"
+            },
+            {
+              "key": "endDate",
+              "value": "{{endDate}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Deactivate account",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          },
+          {
+            "key": "X-User-ID",
+            "value": "{{userId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Testing account deactivation\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v2/accounts/{{accountId}}/deactivate"
+      }
+    },
+    {
+      "name": "Activate account",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          },
+          {
+            "key": "X-User-ID",
+            "value": "{{userId}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v2/accounts/{{accountId}}/activate?reason=Testing%20account%20reactivation",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v2",
+            "accounts",
+            "{{accountId}}",
+            "activate"
+          ],
+          "query": [
+            {
+              "key": "reason",
+              "value": "Testing account reactivation"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
