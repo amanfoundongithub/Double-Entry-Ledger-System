@@ -4,7 +4,8 @@ import java.util.Arrays;
 import java.util.Optional;
 
 /**
- * Represents the lifecycle status of a journal entry.
+ * Represents the lifecycle status of a version 2 journal entry and whether it
+ * affects account balances.
  *
  * @author amanfoundongithub
  * @version 2.1.0
@@ -12,24 +13,17 @@ import java.util.Optional;
 public enum EntryStatus {
 
     /**
-     * Entry is being authored or reviewed. Can be edited or discarded.
-     * Does not affect account balances or trial balance reports.
+     * Entry is an unposted working draft. Does not affect trial balance or account balances.
      */
     DRAFT(false),
 
     /**
-     * Entry submitted for multi-party review/approval (Maker-Checker pattern).
-     */
-    PENDING_APPROVAL(false),
-
-    /**
-     * Immutable posted entry. Balances are officially updated in the ledger.
-     * Cannot be modified; can only be reversed.
+     * Immutable posted entry. Officially updates ledger balances.
      */
     POSTED(true),
 
     /**
-     * Entry has been nullified by a balancing reversal entry.
+     * Entry has been nullified by a balanced reversal entry.
      */
     REVERSED(true);
 
@@ -42,7 +36,7 @@ public enum EntryStatus {
     /**
      * Indicates whether entries in this status affect account balances.
      *
-     * @return True if this status affects balances.
+     * @return True if entries in this status affect balances.
      */
     public boolean affectsBalances() {
         return affectsBalances;
@@ -52,7 +46,8 @@ public enum EntryStatus {
      * Parses a status name without regard to case or surrounding whitespace.
      *
      * @param rawValue The status value to parse.
-     * @return The matching status, or an empty optional if the value is null, blank, or unknown.
+     * @return The matching status, or an empty optional if the value is null,
+     *         blank, or unknown.
      */
     public static Optional<EntryStatus> fromString(String rawValue) {
         if (rawValue == null || rawValue.isBlank()) {
