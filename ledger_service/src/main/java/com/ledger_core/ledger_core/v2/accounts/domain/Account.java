@@ -1,4 +1,4 @@
-package com.ledger_core.ledger_core.accounts.domain.v2;
+package com.ledger_core.ledger_core.v2.accounts.domain;
 
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
@@ -21,12 +21,15 @@ import java.util.regex.Pattern;
 /**
  * The chart-of-accounts entry stored in the ledger. It owns account identity,
  * posting configuration, normal-side behavior, and audit state.
+ * 
+ * This is the main database for accounts.
  *
  * @author amanfoundongithub
- * @version 2.0.0
+ * @version 2.1.0
  */
-@Document(collection = "accounts")
+@Document(collection = "accounts_v2")
 @CompoundIndexes({
+
         // Guarantees unique code per tenant.
         @CompoundIndex(name = "idx_tenant_code", def = "{'tenantId': 1, 'code': 1}", unique = true),
 
@@ -38,6 +41,7 @@ import java.util.regex.Pattern;
 
         // Supports reporting and trial balance account lookups.
         @CompoundIndex(name = "idx_tenant_type_active_code", def = "{'tenantId': 1, 'type': 1, 'active': 1, 'code': 1}")
+
 })
 public class Account {
 
@@ -60,16 +64,11 @@ public class Account {
     private String currency;
     private boolean active;
     private String description;
-
-    // --- COA Topology & Posting Restrictions ---
     private String parentId;
     private boolean allowDirectPosting;
     private boolean systemAccount;
-
-    // --- Segmentation & Extensibility ---
     private Map<String, String> metadata;
 
-    // --- Audit Trail ---
     @CreatedDate
     private Instant createdAt;
 
@@ -90,27 +89,29 @@ public class Account {
     /**
      * Creates an account with persisted identity and audit values.
      *
-     * @param id The persisted account identifier.
-     * @param tenantId The tenant that owns the account.
-     * @param code The unique account code.
-     * @param name The display name of the account.
-     * @param type The account category.
-     * @param normalSide The explicit normal side, or null to use the type default.
-     * @param cashFlowCategory The cash flow classification.
-     * @param cashEquivalent Whether the account represents cash or a cash equivalent.
-     * @param contra Whether this is a contra account.
-     * @param currency The ISO-4217 currency code.
-     * @param active Whether the account is active.
-     * @param description An optional account description.
-     * @param parentId The optional parent account identifier.
+     * @param id                 The persisted account identifier.
+     * @param tenantId           The tenant that owns the account.
+     * @param code               The unique account code.
+     * @param name               The display name of the account.
+     * @param type               The account category.
+     * @param normalSide         The explicit normal side, or null to use the type
+     *                           default.
+     * @param cashFlowCategory   The cash flow classification.
+     * @param cashEquivalent     Whether the account represents cash or a cash
+     *                           equivalent.
+     * @param contra             Whether this is a contra account.
+     * @param currency           The ISO-4217 currency code.
+     * @param active             Whether the account is active.
+     * @param description        An optional account description.
+     * @param parentId           The optional parent account identifier.
      * @param allowDirectPosting Whether journal lines may be posted directly.
-     * @param systemAccount Whether this is a protected system account.
-     * @param metadata Additional tenant-specific account data.
-     * @param createdAt The creation timestamp.
-     * @param createdBy The creator identifier.
-     * @param updatedAt The last-update timestamp.
-     * @param updatedBy The last updater identifier.
-     * @param lastChangeReason The reason for the latest change.
+     * @param systemAccount      Whether this is a protected system account.
+     * @param metadata           Additional tenant-specific account data.
+     * @param createdAt          The creation timestamp.
+     * @param createdBy          The creator identifier.
+     * @param updatedAt          The last-update timestamp.
+     * @param updatedBy          The last updater identifier.
+     * @param lastChangeReason   The reason for the latest change.
      */
     public Account(
             String id,
@@ -133,8 +134,7 @@ public class Account {
             String createdBy,
             Instant updatedAt,
             String updatedBy,
-            String lastChangeReason
-    ) {
+            String lastChangeReason) {
         this.id = id;
         this.tenantId = requireNonBlank(tenantId, "tenantId");
         this.code = validateCode(code);
@@ -158,28 +158,28 @@ public class Account {
         this.lastChangeReason = requireNonBlank(lastChangeReason, "lastChangeReason");
     }
 
-    // --- Factory Method ---
-
     /**
      * Creates a new active account and initializes its audit timestamps.
      *
-     * @param tenantId The tenant that owns the account.
-     * @param code The unique account code.
-     * @param name The display name of the account.
-     * @param type The account category.
-     * @param normalSide The explicit normal side, or null to use the type default.
-     * @param cashFlowCategory The cash flow classification.
-     * @param cashEquivalent Whether the account represents cash or a cash equivalent.
-     * @param contra Whether this is a contra account.
-     * @param currency The ISO-4217 currency code.
-     * @param description An optional account description.
-     * @param parentId The optional parent account identifier.
+     * @param tenantId           The tenant that owns the account.
+     * @param code               The unique account code.
+     * @param name               The display name of the account.
+     * @param type               The account category.
+     * @param normalSide         The explicit normal side, or null to use the type
+     *                           default.
+     * @param cashFlowCategory   The cash flow classification.
+     * @param cashEquivalent     Whether the account represents cash or a cash
+     *                           equivalent.
+     * @param contra             Whether this is a contra account.
+     * @param currency           The ISO-4217 currency code.
+     * @param description        An optional account description.
+     * @param parentId           The optional parent account identifier.
      * @param allowDirectPosting Whether journal lines may be posted directly.
-     * @param systemAccount Whether this is a protected system account.
-     * @param metadata Additional tenant-specific account data.
-     * @param actor The identifier creating the account.
-     * @param auditReason The reason for creating the account.
-     * @param now The creation timestamp.
+     * @param systemAccount      Whether this is a protected system account.
+     * @param metadata           Additional tenant-specific account data.
+     * @param actor              The identifier creating the account.
+     * @param auditReason        The reason for creating the account.
+     * @param now                The creation timestamp.
      * @return The newly created account.
      */
     public static Account create(
@@ -199,8 +199,7 @@ public class Account {
             Map<String, String> metadata,
             String actor,
             String auditReason,
-            Instant now
-    ) {
+            Instant now) {
         Instant timestamp = Objects.requireNonNull(now, "timestamp cannot be null");
         return new Account(
                 null,
@@ -223,24 +222,22 @@ public class Account {
                 actor,
                 timestamp,
                 actor,
-                auditReason
-        );
+                auditReason);
     }
-
-    // --- Domain Mutations ---
 
     /**
      * Updates mutable account details and records the audit information.
      *
-     * @param name The display name of the account.
-     * @param description An optional account description.
-     * @param cashFlowCategory The cash flow classification.
-     * @param cashEquivalent Whether the account represents cash or a cash equivalent.
+     * @param name               The display name of the account.
+     * @param description        An optional account description.
+     * @param cashFlowCategory   The cash flow classification.
+     * @param cashEquivalent     Whether the account represents cash or a cash
+     *                           equivalent.
      * @param allowDirectPosting Whether journal lines may be posted directly.
-     * @param metadata Additional tenant-specific account data.
-     * @param actor The identifier making the change.
-     * @param reason The reason for the change.
-     * @param now The update timestamp.
+     * @param metadata           Additional tenant-specific account data.
+     * @param actor              The identifier making the change.
+     * @param reason             The reason for the change.
+     * @param now                The update timestamp.
      */
     public void updateDetails(
             String name,
@@ -251,8 +248,7 @@ public class Account {
             Map<String, String> metadata,
             String actor,
             String reason,
-            Instant now
-    ) {
+            Instant now) {
         if (this.systemAccount && !this.name.equalsIgnoreCase(name.trim())) {
             throw new IllegalStateException("System account name cannot be altered");
         }
@@ -274,9 +270,9 @@ public class Account {
     /**
      * Deactivates a non-system account and records the audit information.
      *
-     * @param actor The identifier making the change.
+     * @param actor  The identifier making the change.
      * @param reason The reason for deactivation.
-     * @param now The deactivation timestamp.
+     * @param now    The deactivation timestamp.
      */
     public void deactivate(String actor, String reason, Instant now) {
         if (this.systemAccount) {
@@ -294,9 +290,9 @@ public class Account {
     /**
      * Activates the account and records the audit information.
      *
-     * @param actor The identifier making the change.
+     * @param actor  The identifier making the change.
      * @param reason The reason for activation.
-     * @param now The activation timestamp.
+     * @param now    The activation timestamp.
      */
     public void activate(String actor, String reason, Instant now) {
         if (this.active) {
@@ -309,8 +305,6 @@ public class Account {
         this.updatedAt = Objects.requireNonNull(now, "now cannot be null");
     }
 
-    // --- Posting Validation ---
-
     /**
      * Validates whether a journal entry line can be posted to this account.
      */
@@ -322,8 +316,6 @@ public class Account {
             throw new IllegalStateException("Direct posting is disabled for summary/parent account: " + this.code);
         }
     }
-
-    // --- Internal Invariant Guards ---
 
     private static NormalSide resolveNormalSide(NormalSide explicitSide, AccountType type, boolean contra) {
         if (explicitSide != null) {
@@ -349,8 +341,7 @@ public class Account {
         String clean = requireNonBlank(rawCode, "code").toUpperCase();
         if (!CODE_PATTERN.matcher(clean).matches()) {
             throw new IllegalArgumentException(
-                    "Invalid account code: " + rawCode + ". Must be 1-32 alphanumeric characters, '.', '_', or '-'"
-            );
+                    "Invalid account code: " + rawCode + ". Must be 1-32 alphanumeric characters, '.', '_', or '-'");
         }
         return clean;
     }
@@ -372,37 +363,100 @@ public class Account {
         return value.trim();
     }
 
-    // --- Getters ---
+    public String getId() {
+        return id;
+    }
 
-    public String getId() { return id; }
-    public Long getVersion() { return version; }
-    public String getTenantId() { return tenantId; }
-    public String getCode() { return code; }
-    public String getName() { return name; }
-    public AccountType getType() { return type; }
-    public NormalSide getNormalSide() { return normalSide; }
-    public CashFlowCategory getCashFlowCategory() { return cashFlowCategory; }
-    public boolean isCashEquivalent() { return cashEquivalent; }
-    public boolean isContra() { return contra; }
-    public String getCurrency() { return currency; }
-    public boolean isActive() { return active; }
-    public String getDescription() { return description; }
-    public String getParentId() { return parentId; }
-    public boolean isAllowDirectPosting() { return allowDirectPosting; }
-    public boolean isSystemAccount() { return systemAccount; }
-    public Map<String, String> getMetadata() { return Collections.unmodifiableMap(metadata); }
-    public Instant getCreatedAt() { return createdAt; }
-    public String getCreatedBy() { return createdBy; }
-    public Instant getUpdatedAt() { return updatedAt; }
-    public String getUpdatedBy() { return updatedBy; }
-    public String getLastChangeReason() { return lastChangeReason; }
+    public Long getVersion() {
+        return version;
+    }
 
-    // --- Identity ---
+    public String getTenantId() {
+        return tenantId;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public AccountType getType() {
+        return type;
+    }
+
+    public NormalSide getNormalSide() {
+        return normalSide;
+    }
+
+    public CashFlowCategory getCashFlowCategory() {
+        return cashFlowCategory;
+    }
+
+    public boolean isCashEquivalent() {
+        return cashEquivalent;
+    }
+
+    public boolean isContra() {
+        return contra;
+    }
+
+    public String getCurrency() {
+        return currency;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public String getParentId() {
+        return parentId;
+    }
+
+    public boolean isAllowDirectPosting() {
+        return allowDirectPosting;
+    }
+
+    public boolean isSystemAccount() {
+        return systemAccount;
+    }
+
+    public Map<String, String> getMetadata() {
+        return Collections.unmodifiableMap(metadata);
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public String getUpdatedBy() {
+        return updatedBy;
+    }
+
+    public String getLastChangeReason() {
+        return lastChangeReason;
+    }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Account that)) return false;
+        if (this == o)
+            return true;
+        if (!(o instanceof Account that))
+            return false;
         if (this.id != null && that.id != null) {
             return Objects.equals(this.id, that.id);
         }
