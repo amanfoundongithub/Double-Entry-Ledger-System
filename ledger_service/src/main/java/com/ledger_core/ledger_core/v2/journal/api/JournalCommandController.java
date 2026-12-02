@@ -1,6 +1,6 @@
 package com.ledger_core.ledger_core.v2.journal.api;
 
-import com.ledger_core.ledger_core.idempotency.application.IdempotencyService;
+import com.ledger_core.ledger_core.v2.idempotency.application.IdempotencyService;
 import com.ledger_core.ledger_core.v2.journal.application.JournalPostingService;
 import com.ledger_core.ledger_core.v2.shared.constants.HeaderConstants;
 import jakarta.validation.Valid;
@@ -22,7 +22,7 @@ import java.net.URI;
  * Command endpoints for posting and reversing v2 journal entries.
  *
  * @author amanfoundongithub
- * @version 2.1.1
+ * @version 2.1.4
  */
 @RestController
 @RequestMapping("/api/v2/journal-entries")
@@ -60,22 +60,26 @@ public class JournalCommandController {
             @RequestHeader(value = "X-User-ID", defaultValue = "SYSTEM") String actor,
             @Valid @RequestBody PostJournalEntryRequest request
     ) throws JacksonException {
-        // Scoped key prevents cross-tenant idempotency collisions
-        String scopedKey = tenantId + ":" + idempotencyKey.trim();
         String rawRequestJson = jsonMapper.writeValueAsString(request);
         String requestHash = idempotencyService.hashPayload(rawRequestJson);
 
-        var existing = idempotencyService.checkExisting(scopedKey, requestHash);
+        var existing = idempotencyService.tryAcquire(tenantId, idempotencyKey, requestHash);
         if (existing.isPresent()) {
             return ResponseEntity.status(existing.get().responseStatusCode())
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(existing.get().responsePayload());
         }
 
-        JournalEntryResponse response = postingService.postEntry(request.toCommand(tenantId, idempotencyKey, actor));
+        JournalEntryResponse response;
+        try {
+            response = postingService.postEntry(request.toCommand(tenantId, idempotencyKey, actor));
+        } catch (RuntimeException exception) {
+            idempotencyService.releaseLockOnFailure(tenantId, idempotencyKey);
+            throw exception;
+        }
         String responseJson = jsonMapper.writeValueAsString(response);
 
-        idempotencyService.recordResponse(scopedKey, requestHash, HttpStatus.CREATED.value(), responseJson);
+        idempotencyService.complete(tenantId, idempotencyKey, HttpStatus.CREATED.value(), responseJson);
 
         return ResponseEntity.created(URI.create("/api/v2/journal-entries/" + response.id()))
                 .contentType(MediaType.APPLICATION_JSON)
@@ -102,21 +106,26 @@ public class JournalCommandController {
             @PathVariable("id") String id,
             @Valid @RequestBody ReverseJournalEntryRequest request
     ) throws JacksonException {
-        String scopedKey = tenantId + ":" + idempotencyKey.trim();
         String rawRequestJson = jsonMapper.writeValueAsString(request);
         String requestHash = idempotencyService.hashPayload(rawRequestJson);
 
-        var existing = idempotencyService.checkExisting(scopedKey, requestHash);
+        var existing = idempotencyService.tryAcquire(tenantId, idempotencyKey, requestHash);
         if (existing.isPresent()) {
             return ResponseEntity.status(existing.get().responseStatusCode())
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(existing.get().responsePayload());
         }
 
-        JournalEntryResponse response = postingService.reverseEntry(request.toCommand(tenantId, id, idempotencyKey, actor));
+        JournalEntryResponse response;
+        try {
+            response = postingService.reverseEntry(request.toCommand(tenantId, id, idempotencyKey, actor));
+        } catch (RuntimeException exception) {
+            idempotencyService.releaseLockOnFailure(tenantId, idempotencyKey);
+            throw exception;
+        }
         String responseJson = jsonMapper.writeValueAsString(response);
 
-        idempotencyService.recordResponse(scopedKey, requestHash, HttpStatus.CREATED.value(), responseJson);
+        idempotencyService.complete(tenantId, idempotencyKey, HttpStatus.CREATED.value(), responseJson);
 
         return ResponseEntity.created(URI.create("/api/v2/journal-entries/" + response.id()))
                 .contentType(MediaType.APPLICATION_JSON)
