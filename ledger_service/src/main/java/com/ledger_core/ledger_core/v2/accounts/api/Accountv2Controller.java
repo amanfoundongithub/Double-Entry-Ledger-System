@@ -1,12 +1,12 @@
 package com.ledger_core.ledger_core.v2.accounts.api;
 
-import com.ledger_core.ledger_core.reporting.api.AccountLedgerResponse;
-import com.ledger_core.ledger_core.reporting.application.AccountLedgerService;
 import com.ledger_core.ledger_core.v2.accounts.application.AccountCommandService;
 import com.ledger_core.ledger_core.v2.accounts.application.AccountQueryService;
 import com.ledger_core.ledger_core.v2.accounts.domain.AccountAuditLog;
 import com.ledger_core.ledger_core.v2.accounts.domain.AccountType;
 import com.ledger_core.ledger_core.v2.accounts.repository.AccountAuditLogRepositoryV2;
+import com.ledger_core.ledger_core.v2.reporting.api.AccountLedgerResponse;
+import com.ledger_core.ledger_core.v2.reporting.application.AccountLedgerService;
 import com.ledger_core.ledger_core.v2.shared.constants.HeaderConstants;
 
 import jakarta.validation.Valid;
@@ -233,7 +233,7 @@ public class Accountv2Controller {
         LocalDate effectiveEnd = endDate != null ? endDate : now;
 
         return ResponseEntity.ok(
-                ledgerService.getAccountLedger(accountId, effectiveStart, effectiveEnd)
+                ledgerService.getAccountLedger(tenantId, accountId, effectiveStart, effectiveEnd)
         );
     }
 }
