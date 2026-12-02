@@ -1,4 +1,4 @@
-package com.ledger_core.ledger_core.accounts.domain.v2;
+package com.ledger_core.ledger_core.v2.accounts.domain;
 
 import java.util.Arrays;
 import java.util.Optional;
@@ -60,8 +60,8 @@ public enum NormalSide {
             return Optional.empty();
         }
         return Arrays.stream(values())
-                     .filter(side -> side.name().equalsIgnoreCase(normalSide.trim()))
-                     .findFirst();
+                    .filter(side -> side.name().equalsIgnoreCase(normalSide.trim()))
+                    .findFirst();
     }
 
 }
