@@ -1,7 +1,6 @@
 package com.ledger_core.ledger_core.v2.journal.application;
 
 import com.ledger_core.ledger_core.outbox.application.DomainEventPublisher;
-import com.ledger_core.ledger_core.periods.application.PeriodEnforcementService;
 import com.ledger_core.ledger_core.shared.exceptions.DomainException;
 import com.ledger_core.ledger_core.shared.money.MonetaryAmount;
 import com.ledger_core.ledger_core.v2.accounts.domain.Account;
@@ -17,6 +16,7 @@ import com.ledger_core.ledger_core.v2.journal.domain.JournalEntry;
 import com.ledger_core.ledger_core.v2.journal.domain.JournalLine;
 import com.ledger_core.ledger_core.v2.journal.infrastructure.JournalEntryDocument;
 import com.ledger_core.ledger_core.v2.journal.infrastructure.JournalEntryRepositoryV2;
+import com.ledger_core.ledger_core.v2.periods.application.PeriodEnforcementService;
 import com.ledger_core.ledger_core.v2.shared.sequence.SequenceGeneratorService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -93,10 +93,16 @@ public class JournalPostingService {
         Instant now = Instant.now(clock);
         Instant postingDate = command.postingDate() != null ? command.postingDate() : now;
         Instant transactionDate = command.transactionDate() != null ? command.transactionDate() : postingDate;
+        EntryType entryType = command.entryType() != null ? command.entryType() : EntryType.STANDARD;
 
         // 2. Accounting Period Validation
         String periodId = resolvePeriodId(command.periodId(), postingDate);
-        periodEnforcementService.assertPostingAllowed(periodId, postingDate);
+        periodEnforcementService.assertPostingAllowed(
+                tenantId,
+                periodId,
+                postingDate,
+                entryType == EntryType.ADJUSTING
+        );
 
         // 3. Batch Account Resolution (Prevents N+1 database queries)
         Map<String, Account> accountsLookup = resolveAccountsInBatch(tenantId, command.lines());
@@ -114,7 +120,7 @@ public class JournalPostingService {
                 entryNumber,
                 command.reference(),
                 command.sourceType() != null ? command.sourceType() : "MANUAL_JOURNAL",
-                command.entryType() != null ? command.entryType() : EntryType.STANDARD,
+                entryType,
                 EntryStatus.POSTED,
                 postingDate,
                 transactionDate,
@@ -161,7 +167,7 @@ public class JournalPostingService {
 
         Instant now = Instant.now(clock);
         String reversalPeriodId = resolvePeriodId(command.periodId(), now);
-        periodEnforcementService.assertPostingAllowed(reversalPeriodId, now);
+        periodEnforcementService.assertPostingAllowed(tenantId, reversalPeriodId, now);
 
         String reversalEntryNumber = sequenceGenerator.nextJournalEntryNumber(tenantId, now);
 
