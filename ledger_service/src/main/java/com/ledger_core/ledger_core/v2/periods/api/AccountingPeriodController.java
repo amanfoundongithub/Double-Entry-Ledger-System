@@ -25,7 +25,7 @@ import java.net.URI;
 import java.time.Instant;
 import java.util.List;
 
-@RestController
+@RestController("accountingPeriodControllerV2")
 @RequestMapping("/api/v2/periods")
 public class AccountingPeriodController {
 
