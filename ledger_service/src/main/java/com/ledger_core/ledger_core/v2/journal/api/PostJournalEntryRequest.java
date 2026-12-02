@@ -20,7 +20,7 @@ import java.util.Map;
  * @param postingDate     The posting timestamp.
  * @param transactionDate The transaction timestamp.
  * @param description     The entry description.
- * @param periodId        The accounting period identifier.
+ * @param periodId        The accounting period code.
  * @param currency        The ISO-4217 currency code.
  * @param lines           The debit and credit lines.
  * @param metadata        Additional entry metadata.
@@ -44,7 +44,10 @@ public record PostJournalEntryRequest(
         @Size(max = 500, message = "description cannot exceed 500 characters")
         String description,
 
-        @Pattern(regexp = "^\\d{4}-\\d{2}$", message = "periodId must follow 'YYYY-MM' format")
+        @Pattern(
+                regexp = "^[A-Za-z0-9._\\-]{1,32}$",
+                message = "periodId must be 1-32 alphanumeric characters, '.', '_', or '-'"
+        )
         String periodId,
 
         @NotBlank(message = "currency is required")

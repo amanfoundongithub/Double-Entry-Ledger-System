@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
  * Validated API request for reversing a journal entry.
  *
  * @param reason   The reason for the reversal.
- * @param periodId The reversal accounting period.
+ * @param periodId The reversal accounting period code.
  * @author amanfoundongithub
  * @version 2.1.1
  */
@@ -17,7 +17,10 @@ public record ReverseJournalEntryRequest(
         @Size(max = 255, message = "Reason cannot exceed 255 characters")
         String reason,
 
-        @Pattern(regexp = "^\\d{4}-\\d{2}$", message = "periodId must follow 'YYYY-MM' format")
+        @Pattern(
+                regexp = "^[A-Za-z0-9._\\-]{1,32}$",
+                message = "periodId must be 1-32 alphanumeric characters, '.', '_', or '-'"
+        )
         String periodId
 ) {
     /**
