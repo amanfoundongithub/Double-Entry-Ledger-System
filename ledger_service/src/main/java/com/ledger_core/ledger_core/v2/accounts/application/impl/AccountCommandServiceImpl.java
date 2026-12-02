@@ -1,4 +1,4 @@
-package com.ledger_core.ledger_core.accounts.application.v2.impl;
+package com.ledger_core.ledger_core.v2.accounts.application.impl;
 
 
 import org.springframework.stereotype.Service;
@@ -7,12 +7,12 @@ import org.springframework.transaction.annotation.Transactional;
 import com.ledger_core.ledger_core.accounts.api.v2.AccountResponse;
 import com.ledger_core.ledger_core.accounts.api.v2.CreateAccountCommand;
 import com.ledger_core.ledger_core.accounts.api.v2.UpdateAccountCommand;
-import com.ledger_core.ledger_core.accounts.application.v2.AccountAuditService;
-import com.ledger_core.ledger_core.accounts.application.v2.AccountCommandService;
-import com.ledger_core.ledger_core.accounts.domain.v2.Account;
-import com.ledger_core.ledger_core.accounts.domain.v2.AccountAuditLog.AuditAction;
-import com.ledger_core.ledger_core.accounts.infrastructure.v2.AccountRepositoryV2;
 import com.ledger_core.ledger_core.shared.exceptions.DomainException;
+import com.ledger_core.ledger_core.v2.accounts.application.AccountAuditService;
+import com.ledger_core.ledger_core.v2.accounts.application.AccountCommandService;
+import com.ledger_core.ledger_core.v2.accounts.domain.Account;
+import com.ledger_core.ledger_core.v2.accounts.domain.AccountAuditLog.AuditAction;
+import com.ledger_core.ledger_core.v2.accounts.repository.AccountRepositoryV2;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -25,11 +25,7 @@ public class AccountCommandServiceImpl implements AccountCommandService {
     private final AccountAuditService auditService;
     private final Clock clock;
 
-    public AccountCommandServiceImpl(
-            AccountRepositoryV2 accountRepository,
-            AccountAuditService auditService,
-            Clock clock
-    ) {
+    public AccountCommandServiceImpl(AccountRepositoryV2 accountRepository, AccountAuditService auditService, Clock clock) {
         this.accountRepository = accountRepository;
         this.auditService = auditService;
         this.clock = clock;
