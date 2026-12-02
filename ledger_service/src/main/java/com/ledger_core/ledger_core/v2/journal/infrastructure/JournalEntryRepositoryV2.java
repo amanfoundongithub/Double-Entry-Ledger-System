@@ -20,21 +20,20 @@ public interface JournalEntryRepositoryV2 extends MongoRepository<JournalEntryDo
 
     Optional<JournalEntryDocument> findByIdAndTenantId(String id, String tenantId);
     Optional<JournalEntryDocument> findByTenantIdAndEntryNumber(String tenantId, String entryNumber);
-    boolean existsByTenantIdAndEntryNumber(String tenantId, String entryNumber);
     Optional<JournalEntryDocument> findByTenantIdAndIdempotencyKey(String tenantId, String idempotencyKey);
-    boolean existsByTenantIdAndIdempotencyKey(String tenantId, String idempotencyKey);
+    List<JournalEntryDocument>     findByTenantIdAndLinesAccountIdAndStatusAndPostingDateBetweenOrderByPostingDateAsc(String tenantId, String accountId, EntryStatus status, Instant fromDate, Instant toDate);
+    Page<JournalEntryDocument>     findByTenantIdAndLinesAccountIdOrderByPostingDateDesc(String tenantId, String accountId, Pageable pageable);
+    List<JournalEntryDocument>     findByTenantIdAndPeriodIdAndStatus(String tenantId, String periodId, EntryStatus status);
+    Page<JournalEntryDocument>     findByTenantIdAndPeriodId(String tenantId, String periodId, Pageable pageable);
+    Optional<JournalEntryDocument> findByTenantIdAndReversalOfEntryId(String tenantId, String reversalOfEntryId);
+    Page<JournalEntryDocument>     findByTenantId(String tenantId, Pageable pageable);
+    Page<JournalEntryDocument>     findByTenantIdAndStatus(String tenantId, EntryStatus status, Pageable pageable);
+    Page<JournalEntryDocument>     findByTenantIdAndPostingDateBetween(String tenantId, Instant fromDate, Instant toDate, Pageable pageable);
 
-    List<JournalEntryDocument> findByTenantIdAndLinesAccountIdAndStatusAndPostingDateBetweenOrderByPostingDateAsc(String tenantId, String accountId, EntryStatus status, Instant fromDate, Instant toDate);
-    Page<JournalEntryDocument> findByTenantIdAndLinesAccountIdOrderByPostingDateDesc(String tenantId, String accountId, Pageable pageable);
-    List<JournalEntryDocument> findByTenantIdAndPeriodIdAndStatus(String tenantId, String periodId, EntryStatus status);
-    Page<JournalEntryDocument> findByTenantIdAndPeriodId(String tenantId, String periodId, Pageable pageable);
+    boolean existsByTenantIdAndEntryNumber(String tenantId, String entryNumber);
+    boolean existsByTenantIdAndIdempotencyKey(String tenantId, String idempotencyKey);
     boolean existsByTenantIdAndPeriodIdAndEntryTypeAndStatus(String tenantId, String periodId, EntryType entryType, EntryStatus status);
 
-    Optional<JournalEntryDocument> findByTenantIdAndReversalOfEntryId(String tenantId, String reversalOfEntryId);
-
-    Page<JournalEntryDocument> findByTenantId(String tenantId, Pageable pageable);
-    Page<JournalEntryDocument> findByTenantIdAndStatus(String tenantId, EntryStatus status, Pageable pageable);
-    Page<JournalEntryDocument> findByTenantIdAndPostingDateBetween(String tenantId, Instant fromDate, Instant toDate, Pageable pageable);
     long countByTenantId(String tenantId);
     long countByTenantIdAndStatus(String tenantId, EntryStatus status);
 }
