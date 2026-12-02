@@ -1,15 +1,16 @@
 package com.ledger_core.ledger_core.integration;
 
-import com.ledger_core.ledger_core.accounts.domain.Account;
-import com.ledger_core.ledger_core.accounts.domain.AccountType;
-import com.ledger_core.ledger_core.accounts.domain.CashFlowCategory;
-import com.ledger_core.ledger_core.accounts.domain.NormalSide;
-import com.ledger_core.ledger_core.accounts.infrastructure.AccountRepository;
-import com.ledger_core.ledger_core.reporting.api.BalanceSheetResponse;
-import com.ledger_core.ledger_core.reporting.api.IncomeStatementResponse;
-import com.ledger_core.ledger_core.reporting.api.StatementLine;
-import com.ledger_core.ledger_core.reporting.api.TrialBalanceResponse;
-import com.ledger_core.ledger_core.reporting.application.StatementEngineService;
+import com.ledger_core.ledger_core.v1.accounts.domain.Account;
+import com.ledger_core.ledger_core.v1.accounts.domain.AccountType;
+import com.ledger_core.ledger_core.v1.accounts.domain.CashFlowCategory;
+import com.ledger_core.ledger_core.v1.accounts.domain.NormalSide;
+import com.ledger_core.ledger_core.v1.accounts.infrastructure.AccountRepository;
+import com.ledger_core.ledger_core.v1.reporting.api.BalanceSheetResponse;
+import com.ledger_core.ledger_core.v1.reporting.api.IncomeStatementResponse;
+import com.ledger_core.ledger_core.v1.reporting.api.StatementLine;
+import com.ledger_core.ledger_core.v1.reporting.api.TrialBalanceResponse;
+import com.ledger_core.ledger_core.v1.reporting.application.StatementEngineService;
+
 import org.bson.Document;
 import org.bson.types.Decimal128;
 import org.junit.jupiter.api.BeforeEach;
@@ -72,7 +73,7 @@ class StatementEngineIntegrationTest {
     private void stubAccountTotals(List<AccountTotalInput> inputs) {
         try {
             Class<?> rawTotalsClass = Class.forName(
-                    "com.ledger_core.ledger_core.reporting.application.StatementEngineService$RawAccountTotals"
+                    "com.ledger_core.ledger_core.v1.reporting.application.StatementEngineService$RawAccountTotals"
             );
             var ctor = rawTotalsClass.getDeclaredConstructor(String.class, Decimal128.class, Decimal128.class);
             ctor.setAccessible(true);

@@ -1,8 +1,9 @@
 package com.ledger_core.ledger_core.templates.domain;
 
-import com.ledger_core.ledger_core.accounts.domain.CashFlowCategory;
-import com.ledger_core.ledger_core.accounts.domain.NormalSide;
 import java.math.BigDecimal;
+
+import com.ledger_core.ledger_core.v1.accounts.domain.CashFlowCategory;
+import com.ledger_core.ledger_core.v1.accounts.domain.NormalSide;
 
 public record TemplateLineDef(
     String accountCode,

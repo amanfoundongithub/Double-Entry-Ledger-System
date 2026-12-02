@@ -1,12 +1,13 @@
 package com.ledger_core.ledger_core.journal.scenarios;
 
-import com.ledger_core.ledger_core.accounts.domain.AccountType;
-import com.ledger_core.ledger_core.accounts.domain.CashFlowCategory;
-import com.ledger_core.ledger_core.journal.domain.EntryStatus;
-import com.ledger_core.ledger_core.journal.domain.JournalEntry;
-import com.ledger_core.ledger_core.journal.domain.JournalLine;
 import com.ledger_core.ledger_core.shared.exceptions.DomainException;
 import com.ledger_core.ledger_core.shared.money.MonetaryAmount;
+import com.ledger_core.ledger_core.v1.accounts.domain.AccountType;
+import com.ledger_core.ledger_core.v1.accounts.domain.CashFlowCategory;
+import com.ledger_core.ledger_core.v1.journal.domain.EntryStatus;
+import com.ledger_core.ledger_core.v1.journal.domain.JournalEntry;
+import com.ledger_core.ledger_core.v1.journal.domain.JournalLine;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

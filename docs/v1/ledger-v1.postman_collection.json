@@ -1,0 +1,546 @@
+{
+  "info": {
+    "_postman_id": "4e3b2fb0-77ee-4b54-bd4e-6b0bd8a52a30",
+    "name": "Ledger API v1",
+    "description": "Postman collection for v1 accounts, journal entries, periods, reports, and templates. Set baseUrl and the sample dates before running. Create the debit and credit accounts and an open period before posting a journal entry. Run irreversible or destructive operations, such as locking a period or deactivating an account, only when intended.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5555",
+      "type": "string"
+    },
+    {
+      "key": "debitAccountId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "debitAccountCode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "creditAccountId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "creditAccountCode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "periodId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "journalEntryId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "entryNumber",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "templateId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "startDate",
+      "value": "2027-01-01T00:00:00Z",
+      "type": "string"
+    },
+    {
+      "key": "endDate",
+      "value": "2027-02-01T00:00:00Z",
+      "type": "string"
+    },
+    {
+      "key": "postingDate",
+      "value": "2027-01-15T12:00:00Z",
+      "type": "string"
+    },
+    {
+      "key": "reportStartDate",
+      "value": "2027-01-01T00:00:00Z",
+      "type": "string"
+    },
+    {
+      "key": "reportEndDate",
+      "value": "2027-01-31T23:59:59Z",
+      "type": "string"
+    },
+    {
+      "key": "ledgerStartDate",
+      "value": "2027-01-01",
+      "type": "string"
+    },
+    {
+      "key": "ledgerEndDate",
+      "value": "2027-01-31",
+      "type": "string"
+    },
+    {
+      "key": "debitCreateCode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "creditCreateCode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "periodCreateId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Accounts",
+      "item": [
+        {
+          "name": "Create debit account",
+          "description": "Generates a unique code, creates an asset account, and saves its ID and code.",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('debitCreateCode', 'PM' + Date.now().toString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Account created', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) {",
+                  "    const account = pm.response.json();",
+                  "    if (account.id) pm.collectionVariables.set('debitAccountId', account.id);",
+                  "    if (account.code) pm.collectionVariables.set('debitAccountCode', account.code);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{debitCreateCode}}\",\n  \"name\": \"Postman Debit Account\",\n  \"type\": \"ASSET\",\n  \"normalSide\": \"DEBIT\",\n  \"cashFlowCategory\": \"NONE\",\n  \"cashEquivalent\": false,\n  \"contra\": false,\n  \"currency\": \"INR\",\n  \"description\": \"Created by the Ledger API v1 Postman collection\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/accounts"
+          }
+        },
+        {
+          "name": "Create credit account",
+          "description": "Generates a unique code, creates a revenue account, and saves its ID and code.",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('creditCreateCode', 'PM' + Date.now().toString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Account created', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) {",
+                  "    const account = pm.response.json();",
+                  "    if (account.id) pm.collectionVariables.set('creditAccountId', account.id);",
+                  "    if (account.code) pm.collectionVariables.set('creditAccountCode', account.code);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{creditCreateCode}}\",\n  \"name\": \"Postman Credit Account\",\n  \"type\": \"REVENUE\",\n  \"normalSide\": \"CREDIT\",\n  \"cashFlowCategory\": \"NONE\",\n  \"cashEquivalent\": false,\n  \"contra\": false,\n  \"currency\": \"INR\",\n  \"description\": \"Created by the Ledger API v1 Postman collection\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/accounts"
+          }
+        },
+        {
+          "name": "List accounts",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/accounts?type=ASSET&activeOnly=true"
+          }
+        },
+        {
+          "name": "Get account by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/accounts/{{debitAccountId}}"
+          }
+        },
+        {
+          "name": "Get account by code",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/accounts/code/{{debitAccountCode}}"
+          }
+        },
+        {
+          "name": "Get account ledger",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/accounts/{{debitAccountId}}/ledger?startDate={{ledgerStartDate}}&endDate={{ledgerEndDate}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accounting periods",
+      "item": [
+        {
+          "name": "Create period",
+          "description": "Choose a date range that does not overlap another period. Saves the new period ID.",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('periodCreateId', 'PM' + Date.now().toString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Period created', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) {",
+                  "    const period = pm.response.json();",
+                  "    if (period.id) pm.collectionVariables.set('periodId', period.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{periodCreateId}}\",\n  \"name\": \"Postman Test Period\",\n  \"startDate\": \"{{startDate}}\",\n  \"endDate\": \"{{endDate}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/periods"
+          }
+        },
+        {
+          "name": "List periods",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/periods"
+          }
+        },
+        {
+          "name": "Get period",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/periods/{{periodId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Journal entries",
+      "item": [
+        {
+          "name": "Post journal entry",
+          "description": "Posts a balanced entry. Create the configured accounts and an open period first.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Journal entry created', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) {",
+                  "    const entry = pm.response.json();",
+                  "    if (entry.id) pm.collectionVariables.set('journalEntryId', entry.id);",
+                  "    if (entry.entryNumber) pm.collectionVariables.set('entryNumber', entry.entryNumber);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "v1-post-{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"POSTMAN-V1-JOURNAL\",\n  \"sourceType\": \"MANUAL_JOURNAL\",\n  \"postingDate\": \"{{postingDate}}\",\n  \"transactionDate\": \"{{postingDate}}\",\n  \"description\": \"Postman v1 journal test entry\",\n  \"periodId\": \"{{periodId}}\",\n  \"lines\": [\n    {\n      \"accountCode\": \"{{debitAccountCode}}\",\n      \"debitAmount\": 125.00,\n      \"creditAmount\": 0,\n      \"memo\": \"Postman test debit\",\n      \"cashFlowCategory\": \"NONE\"\n    },\n    {\n      \"accountCode\": \"{{creditAccountCode}}\",\n      \"debitAmount\": 0,\n      \"creditAmount\": 125.00,\n      \"memo\": \"Postman test credit\",\n      \"cashFlowCategory\": \"NONE\"\n    }\n  ],\n  \"createdBy\": \"postman-user\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/journal-entries"
+          }
+        },
+        {
+          "name": "Get journal entry by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/journal-entries/{{journalEntryId}}"
+          }
+        },
+        {
+          "name": "Get journal entry by number",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/journal-entries/number/{{entryNumber}}"
+          }
+        },
+        {
+          "name": "List entries by account",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/journal-entries?accountId={{debitAccountId}}"
+          }
+        },
+        {
+          "name": "List recent entries",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/journal-entries/recent?limit=25"
+          }
+        },
+        {
+          "name": "Reverse journal entry",
+          "description": "Posts a reversal. Run after posting an entry; each execution uses a new idempotency key.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "v1-reverse-{{$guid}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/journal-entries/{{journalEntryId}}/reverse?reason=Postman%20test%20reversal&createdBy=postman-user"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Trial balance",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/trial-balance?asOfDate={{reportEndDate}}"
+          }
+        },
+        {
+          "name": "Income statement",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/income-statement?startDate={{reportStartDate}}&endDate={{reportEndDate}}"
+          }
+        },
+        {
+          "name": "Balance sheet",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/balance-sheet?asOfDate={{reportEndDate}}"
+          }
+        },
+        {
+          "name": "Cash-flow statement",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/cash-flow?startDate={{reportStartDate}}&endDate={{reportEndDate}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Templates",
+      "item": [
+        {
+          "name": "Create template",
+          "description": "Creates a custom revenue template using the accounts created earlier in this collection.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Template created', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) {",
+                  "    const template = pm.response.json();",
+                  "    if (template.id) pm.collectionVariables.set('templateId', template.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"PM-T-{{$timestamp}}\",\n  \"name\": \"Postman Revenue Template\",\n  \"description\": \"Created by the Ledger API v1 Postman collection\",\n  \"defaultDescription\": \"Postman template journal entry\",\n  \"referencePrefix\": \"PM-TEMPLATE\",\n  \"category\": \"REVENUE\",\n  \"lines\": [\n    {\n      \"accountCode\": \"{{debitAccountCode}}\",\n      \"accountName\": \"Postman Debit Account\",\n      \"side\": \"DEBIT\",\n      \"cashFlowCategory\": \"NONE\",\n      \"defaultMemo\": \"Template debit\",\n      \"defaultAmount\": 125.00,\n      \"balancingLeg\": false,\n      \"amountType\": \"FIXED\",\n      \"allocationPercent\": null\n    },\n    {\n      \"accountCode\": \"{{creditAccountCode}}\",\n      \"accountName\": \"Postman Credit Account\",\n      \"side\": \"CREDIT\",\n      \"cashFlowCategory\": \"NONE\",\n      \"defaultMemo\": \"Template balancing credit\",\n      \"defaultAmount\": null,\n      \"balancingLeg\": true,\n      \"amountType\": \"BALANCING\",\n      \"allocationPercent\": null\n    }\n  ],\n  \"schedule\": {\n    \"frequency\": \"NONE\",\n    \"interval\": 1,\n    \"nextRunDate\": null,\n    \"autoAdvanceOnPost\": false\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/templates"
+          }
+        },
+        {
+          "name": "List templates",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/templates"
+          }
+        },
+        {
+          "name": "Get template",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/templates/{{templateId}}"
+          }
+        },
+        {
+          "name": "Advance template schedule",
+          "description": "Advances a template's next-run date if its schedule is configured.",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/templates/{{templateId}}/advance-schedule"
+          }
+        },
+        {
+          "name": "Delete template",
+          "description": "Deletes the custom template created by this collection. Run after any template reads.",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/templates/{{templateId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Period lifecycle transitions (run after journal requests)",
+      "item": [
+        {
+          "name": "Close period",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/periods/{{periodId}}/close?closedBy=postman-user"
+          }
+        },
+        {
+          "name": "Reopen period",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/periods/{{periodId}}/reopen"
+          }
+        },
+        {
+          "name": "Close period before lock",
+          "description": "Run this before Lock period if the period was reopened.",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/periods/{{periodId}}/close?closedBy=postman-user"
+          }
+        },
+        {
+          "name": "Lock period",
+          "description": "Potentially irreversible lifecycle transition. Run only when intended, after closing the period.",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/periods/{{periodId}}/lock?closedBy=postman-user"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Account deactivation (run last)",
+      "item": [
+        {
+          "name": "Deactivate debit account",
+          "description": "Deactivates the debit test account. Run after journal and template requests that use this account.",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/accounts/{{debitAccountId}}/deactivate"
+          }
+        }
+      ]
+    }
+  ]
+}
