@@ -1,9 +1,9 @@
 package com.ledger_core.ledger_core.outbox.application;
 
-import com.ledger_core.ledger_core.journal.domain.JournalEntry;
 import com.ledger_core.ledger_core.outbox.domain.OutboxEvent;
 import com.ledger_core.ledger_core.outbox.infrastructure.OutboxEventRepository;
 import com.ledger_core.ledger_core.shared.audit.CorrelationContext;
+import com.ledger_core.ledger_core.v1.journal.domain.JournalEntry;
 
 import org.slf4j.MDC;
 import org.springframework.stereotype.Service;

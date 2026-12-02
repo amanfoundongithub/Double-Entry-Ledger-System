@@ -1,8 +1,9 @@
 package com.ledger_core.ledger_core.v2.journal.api;
 
+import com.ledger_core.ledger_core.shared.constants.HeaderConstants;
 import com.ledger_core.ledger_core.v2.idempotency.application.IdempotencyService;
 import com.ledger_core.ledger_core.v2.journal.application.JournalPostingService;
-import com.ledger_core.ledger_core.v2.shared.constants.HeaderConstants;
+
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;

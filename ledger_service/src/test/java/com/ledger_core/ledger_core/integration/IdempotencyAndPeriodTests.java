@@ -1,14 +1,15 @@
 package com.ledger_core.ledger_core.integration;
 
-import com.ledger_core.ledger_core.idempotency.application.IdempotencyService;
-import com.ledger_core.ledger_core.idempotency.domain.IdempotencyRecord;
-import com.ledger_core.ledger_core.idempotency.infrastructure.IdempotencyRepository;
-import com.ledger_core.ledger_core.periods.application.PeriodEnforcementService;
-import com.ledger_core.ledger_core.periods.domain.AccountingPeriod;
-import com.ledger_core.ledger_core.periods.domain.PeriodStatus;
-import com.ledger_core.ledger_core.periods.infrastructure.AccountingPeriodRepository;
 import com.ledger_core.ledger_core.shared.exceptions.DomainException;
 import com.ledger_core.ledger_core.shared.exceptions.PeriodClosedException;
+import com.ledger_core.ledger_core.v1.idempotency.application.IdempotencyService;
+import com.ledger_core.ledger_core.v1.idempotency.domain.IdempotencyRecord;
+import com.ledger_core.ledger_core.v1.idempotency.infrastructure.IdempotencyRepository;
+import com.ledger_core.ledger_core.v1.periods.application.PeriodEnforcementService;
+import com.ledger_core.ledger_core.v1.periods.domain.AccountingPeriod;
+import com.ledger_core.ledger_core.v1.periods.domain.PeriodStatus;
+import com.ledger_core.ledger_core.v1.periods.infrastructure.AccountingPeriodRepository;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

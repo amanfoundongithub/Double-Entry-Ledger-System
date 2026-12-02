@@ -1,8 +1,9 @@
 package com.ledger_core.ledger_core.v2.journal.api;
 
+import com.ledger_core.ledger_core.shared.constants.HeaderConstants;
 import com.ledger_core.ledger_core.v2.journal.application.JournalQueryService;
 import com.ledger_core.ledger_core.v2.journal.domain.EntryStatus;
-import com.ledger_core.ledger_core.v2.shared.constants.HeaderConstants;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
