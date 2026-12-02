@@ -3,14 +3,6 @@ package com.ledger_core.ledger_core.v2.journal.domain;
 import com.ledger_core.ledger_core.shared.exceptions.DomainException;
 import com.ledger_core.ledger_core.shared.exceptions.ImbalancedEntryException;
 import com.ledger_core.ledger_core.shared.money.MonetaryAmount;
-import org.springframework.data.annotation.CreatedBy;
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.Id;
-import org.springframework.data.annotation.LastModifiedDate;
-import org.springframework.data.annotation.Version;
-import org.springframework.data.mongodb.core.index.CompoundIndex;
-import org.springframework.data.mongodb.core.index.CompoundIndexes;
-import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -20,253 +12,186 @@ import java.util.Currency;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 /**
- * A tenant-owned journal entry containing balanced debit and credit lines,
- * lifecycle status, posting details, and reversal information.
+ * An immutable, balanced journal entry with its lines, lifecycle state, and
+ * reversal references.
  *
+ * @param id                The persisted entry identifier.
+ * @param version           The persistence version used for optimistic locking.
+ * @param tenantId          The owning tenant.
+ * @param entryNumber       The tenant-scoped business entry number.
+ * @param reference         An optional external or descriptive reference.
+ * @param sourceType        The source of the entry, defaulting to
+ *                          {@code MANUAL}.
+ * @param entryType         The entry purpose, defaulting to
+ *                          {@link EntryType#STANDARD}.
+ * @param status            The lifecycle status of the entry.
+ * @param postingDate       The date the entry posts to the ledger.
+ * @param transactionDate   The date of the underlying transaction.
+ * @param description       The entry description.
+ * @param periodId          The accounting period identifier.
+ * @param reversalOfEntryId The identifier of the entry this reverses, if any.
+ * @param reversedByEntryId The identifier of the entry that reverses this
+ *                          entry, if any.
+ * @param idempotencyKey    The key used to prevent duplicate posting.
+ * @param currency          The ISO-4217 currency code.
+ * @param lines             The balanced debit and credit lines.
+ * @param totalAmount       The total debit amount, computed from the lines.
+ * @param metadata          Additional entry metadata.
+ * @param createdAt         The entry creation timestamp.
+ * @param createdBy         The actor who created the entry.
+ * @param updatedAt         The last update timestamp.
  * @author amanfoundongithub
- * @version 2.1.0
+ * @version 2.1.1
  */
-@Document(collection = "journal_entries_v2")
-@CompoundIndexes({
-        // Enforces uniqueness of business entry number per organization
-        @CompoundIndex(name = "idx_tenant_entry_number", def = "{'tenantId': 1, 'entryNumber': 1}", unique = true),
-        // Guarantees zero duplicate postings across external integrations
-        @CompoundIndex(name = "idx_tenant_idempotency", def = "{'tenantId': 1, 'idempotencyKey': 1}", unique = true),
-        // Fast time-series querying by period and posting date
-        @CompoundIndex(name = "idx_tenant_period_posting", def = "{'tenantId': 1, 'periodId': 1, 'postingDate': -1}"),
-        // Fast subledger indexing by status and date
-        @CompoundIndex(name = "idx_tenant_status_posting", def = "{'tenantId': 1, 'status': 1, 'postingDate': -1}")
-})
-public class JournalEntry {
-
-    @Id
-    private String id;
-
-    @Version
-    private Long version;
-
-    private String tenantId;
-    private String entryNumber;
-    private String reference;
-    private String sourceType;
-    private EntryType entryType;
-    private EntryStatus status;
-
-    private Instant postingDate;
-    private Instant transactionDate;
-    private String description;
-    private String periodId;
-
-    private String reversalOfEntryId;
-    private String reversedByEntryId;
-    private String idempotencyKey;
-
-    private String currency;
-    private List<JournalLine> lines;
-    private MonetaryAmount totalAmount;
-
-    private Map<String, String> metadata;
-
-    @CreatedDate
-    private Instant createdAt;
-
-    @CreatedBy
-    private String createdBy;
-
-    @LastModifiedDate
-    private Instant updatedAt;
-
-    protected JournalEntry() {
-    }
+public record JournalEntry(
+        String id,
+        Long version,
+        String tenantId,
+        String entryNumber,
+        String reference,
+        String sourceType,
+        EntryType entryType,
+        EntryStatus status,
+        Instant postingDate,
+        Instant transactionDate,
+        String description,
+        String periodId,
+        String reversalOfEntryId,
+        String reversedByEntryId,
+        String idempotencyKey,
+        String currency,
+        List<JournalLine> lines,
+        MonetaryAmount totalAmount,
+        Map<String, String> metadata,
+        Instant createdAt,
+        String createdBy,
+        Instant updatedAt) {
+    private static final Pattern ENTRY_NUMBER_PATTERN = Pattern.compile("^[A-Za-z0-9._\\-]{1,64}$");
 
     /**
-     * Creates a journal entry and validates its required fields, lines, and balance.
+     * Validates required fields, normalizes optional values, sorts lines, and
+     * verifies that debit and credit totals balance.
      *
-     * @param id The persisted entry identifier.
-     * @param tenantId The owning tenant.
-     * @param entryNumber The tenant-unique business entry number.
-     * @param reference An optional external or descriptive reference.
-     * @param sourceType The source of the entry, defaulting to {@code MANUAL}.
-     * @param entryType The entry purpose, defaulting to {@link EntryType#STANDARD}.
-     * @param status The lifecycle status.
-     * @param postingDate The date the entry posts to the ledger.
-     * @param transactionDate The date of the underlying transaction.
-     * @param description The entry description.
-     * @param periodId The accounting period identifier.
-     * @param reversalOfEntryId The identifier of the entry this reverses, if any.
-     * @param reversedByEntryId The identifier of the reversing entry, if any.
-     * @param idempotencyKey The key used to prevent duplicate posting.
-     * @param currency The ISO-4217 currency code.
-     * @param lines The debit and credit lines.
-     * @param metadata Additional entry metadata.
-     * @param createdAt The entry creation timestamp.
-     * @param createdBy The actor who created the entry.
-     * @param updatedAt The last update timestamp.
-     * @throws DomainException If the lines are invalid or their numbers are not consecutive.
-     * @throws ImbalancedEntryException If total debits and credits differ.
+     * @throws DomainException          If required entry data, currency, entry
+     *                                  number,
+     *                                  line count, or line numbering is invalid.
+     * @throws ImbalancedEntryException If debit and credit totals differ.
      */
-    public JournalEntry(
-            String id,
-            String tenantId,
-            String entryNumber,
-            String reference,
-            String sourceType,
-            EntryType entryType,
-            EntryStatus status,
-            Instant postingDate,
-            Instant transactionDate,
-            String description,
-            String periodId,
-            String reversalOfEntryId,
-            String reversedByEntryId,
-            String idempotencyKey,
-            String currency,
-            List<JournalLine> lines,
-            Map<String, String> metadata,
-            Instant createdAt,
-            String createdBy,
-            Instant updatedAt
-    ) {
-        this.id = id;
-        this.tenantId = requireNonBlank(tenantId, "tenantId");
-        this.entryNumber = requireNonBlank(entryNumber, "entryNumber");
-        this.reference = reference;
-        this.sourceType = sourceType != null ? sourceType.trim().toUpperCase() : "MANUAL";
-        this.entryType = entryType != null ? entryType : EntryType.STANDARD;
-        this.status = Objects.requireNonNull(status, "status is required");
-        this.postingDate = Objects.requireNonNull(postingDate, "postingDate is required");
-        this.transactionDate = Objects.requireNonNull(transactionDate, "transactionDate is required");
-        this.description = requireNonBlank(description, "description");
-        this.periodId = requireNonBlank(periodId, "periodId");
-        this.reversalOfEntryId = reversalOfEntryId;
-        this.reversedByEntryId = reversedByEntryId;
-        this.idempotencyKey = requireNonBlank(idempotencyKey, "idempotencyKey");
-        this.currency = validateCurrency(currency);
-        this.metadata = metadata != null ? Map.copyOf(metadata) : Collections.emptyMap();
-        this.createdAt = Objects.requireNonNull(createdAt, "createdAt is required");
-        this.createdBy = requireNonBlank(createdBy, "createdBy");
-        this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt is required");
+    public JournalEntry {
+        Objects.requireNonNull(tenantId, "tenantId is required");
+        validateEntryNumber(entryNumber);
+        Objects.requireNonNull(status, "status is required");
+        Objects.requireNonNull(postingDate, "postingDate is required");
+        Objects.requireNonNull(transactionDate, "transactionDate is required");
+        Objects.requireNonNull(periodId, "periodId is required");
+        Objects.requireNonNull(idempotencyKey, "idempotencyKey is required");
+        currency = validateCurrency(currency);
 
-        // Validate Lines & Balancing Invariant
-        this.lines = validateAndSortLines(lines);
+        entryType = entryType != null ? entryType : EntryType.STANDARD;
+        sourceType = (sourceType != null && !sourceType.isBlank()) ? sourceType.trim().toUpperCase() : "MANUAL";
+        metadata = metadata != null ? Map.copyOf(metadata) : Collections.emptyMap();
 
-        MonetaryAmount computedDebits = totalDebits(this.lines);
-        MonetaryAmount computedCredits = totalCredits(this.lines);
+        lines = validateAndSortLines(lines);
+
+        MonetaryAmount computedDebits = totalDebits(lines);
+        MonetaryAmount computedCredits = totalCredits(lines);
 
         if (computedDebits.compareTo(computedCredits) != 0) {
             throw new ImbalancedEntryException(computedDebits.value(), computedCredits.value());
         }
 
-        this.totalAmount = computedDebits;
+        totalAmount = computedDebits;
     }
 
-    // --- Factory Methods ---
-
     /**
-     * Creates a posted journal entry using the supplied transaction details.
+     * Calculates the sum of debit amounts across journal lines.
      *
-     * @param tenantId The owning tenant.
-     * @param entryNumber The tenant-unique business entry number.
-     * @param reference An optional external or descriptive reference.
-     * @param sourceType The source of the entry.
-     * @param entryType The entry purpose.
-     * @param postingDate The date the entry posts to the ledger.
-     * @param transactionDate The date of the underlying transaction.
-     * @param description The entry description.
-     * @param periodId The accounting period identifier.
-     * @param idempotencyKey The key used to prevent duplicate posting.
-     * @param currency The ISO-4217 currency code.
-     * @param lines The debit and credit lines.
-     * @param metadata Additional entry metadata.
-     * @param actor The actor creating the entry.
-     * @param now The creation and update timestamp.
-     * @return The newly created posted entry.
+     * @param lines The journal lines to total.
+     * @return The total debit amount.
      */
-    public static JournalEntry createPosted(
-            String tenantId,
-            String entryNumber,
-            String reference,
-            String sourceType,
-            EntryType entryType,
-            Instant postingDate,
-            Instant transactionDate,
-            String description,
-            String periodId,
-            String idempotencyKey,
-            String currency,
-            List<JournalLine> lines,
-            Map<String, String> metadata,
-            String actor,
-            Instant now
-    ) {
-        return new JournalEntry(
-                null,
-                tenantId,
-                entryNumber,
-                reference,
-                sourceType,
-                entryType,
-                EntryStatus.POSTED,
-                postingDate,
-                transactionDate,
-                description,
-                periodId,
-                null,
-                null,
-                idempotencyKey,
-                currency,
-                lines,
-                metadata,
-                now,
-                actor,
-                now
-        );
+    public static MonetaryAmount totalDebits(List<JournalLine> lines) {
+        return lines.stream()
+                .map(JournalLine::debitAmount)
+                .reduce(MonetaryAmount.ZERO, MonetaryAmount::add);
     }
 
-    // --- Domain Behaviors ---
+    /**
+     * Calculates the sum of credit amounts across journal lines.
+     *
+     * @param lines The journal lines to total.
+     * @return The total credit amount.
+     */
+    public static MonetaryAmount totalCredits(List<JournalLine> lines) {
+        return lines.stream()
+                .map(JournalLine::creditAmount)
+                .reduce(MonetaryAmount.ZERO, MonetaryAmount::add);
+    }
 
     /**
-     * Marks this entry as reversed and links it to the reversing entry.
+     * Creates a copy of this entry marked as reversed and linked to its reversal.
      *
      * @param reversingEntryId The identifier of the reversing entry.
-     * @param now The time the entry is marked reversed.
-     * @throws DomainException If this entry is not posted or has already been reversed.
+     * @param now              The time the entry is marked reversed.
+     * @return The updated entry.
+     * @throws DomainException If this entry is not posted or is already reversed.
      */
-    public void markReversed(String reversingEntryId, Instant now) {
-        requireNonBlank(reversingEntryId, "reversingEntryId");
+    public JournalEntry markReversed(String reversingEntryId, Instant now) {
+        Objects.requireNonNull(reversingEntryId, "reversingEntryId is required");
         if (this.status != EntryStatus.POSTED) {
-            throw new DomainException("Only POSTED entries can be reversed. Current status: " + this.status);
+            throw new DomainException("Only POSTED entries can be marked as reversed. Current status: " + this.status);
         }
         if (this.reversedByEntryId != null) {
-            throw new DomainException("JournalEntry '" + this.entryNumber + "' is already reversed by: " + this.reversedByEntryId);
+            throw new DomainException(
+                    "JournalEntry '" + this.entryNumber + "' is already reversed by: " + this.reversedByEntryId);
         }
-        this.status = EntryStatus.REVERSED;
-        this.reversedByEntryId = reversingEntryId;
-        this.updatedAt = Objects.requireNonNull(now, "now is required");
+
+        return new JournalEntry(
+                this.id,
+                this.version,
+                this.tenantId,
+                this.entryNumber,
+                this.reference,
+                this.sourceType,
+                this.entryType,
+                EntryStatus.REVERSED,
+                this.postingDate,
+                this.transactionDate,
+                this.description,
+                this.periodId,
+                this.reversalOfEntryId,
+                reversingEntryId,
+                this.idempotencyKey,
+                this.currency,
+                this.lines,
+                this.totalAmount,
+                this.metadata,
+                this.createdAt,
+                this.createdBy,
+                Objects.requireNonNull(now, "updatedAt (now) is required"));
     }
 
     /**
-     * Creates a balanced reversal entry and marks this entry as reversed.
+     * Creates a balanced counter-entry by reversing the debit and credit sides.
      *
-     * @param newEntryNumber The business entry number for the reversal.
+     * @param newEntryNumber    The business entry number for the reversal.
      * @param newIdempotencyKey The idempotency key for the reversal.
-     * @param reason The reason for the reversal.
-     * @param actor The actor creating the reversal.
-     * @param now The reversal timestamp.
-     * @return The newly created posted reversal entry.
+     * @param reason            The reason for the reversal.
+     * @param actor             The actor creating the reversal.
+     * @param now               The timestamp for the reversal.
+     * @return The new posted reversal entry.
      * @throws DomainException If this entry is not posted.
      */
-    public JournalEntry createReversalEntry(
+    public JournalEntry buildReversal(
             String newEntryNumber,
             String newIdempotencyKey,
             String reason,
             String actor,
-            Instant now
-    ) {
+            Instant now) {
         if (this.status != EntryStatus.POSTED) {
-            throw new DomainException("Cannot reverse entry with status: " + this.status);
+            throw new DomainException("Cannot reverse an entry with status: " + this.status);
         }
 
         List<JournalLine> reversedLines = new ArrayList<>();
@@ -275,9 +200,11 @@ public class JournalEntry {
             reversedLines.add(line.reversedCopy(index++));
         }
 
-        String reversalDesc = "Reversal of " + this.entryNumber + ": " + (reason != null ? reason.trim() : "Correcting Entry");
+        String reversalDesc = "Reversal of " + this.entryNumber + ": "
+                + (reason != null ? reason.trim() : "Corrections");
 
-        JournalEntry reversal = new JournalEntry(
+        return new JournalEntry(
+                null,
                 null,
                 this.tenantId,
                 newEntryNumber,
@@ -294,116 +221,48 @@ public class JournalEntry {
                 newIdempotencyKey,
                 this.currency,
                 reversedLines,
+                this.totalAmount,
                 this.metadata,
                 now,
                 actor,
-                now
-        );
-
-        this.markReversed(reversal.getId() != null ? reversal.getId() : newEntryNumber, now);
-        return reversal;
+                now);
     }
-
-    // --- Static Calculation Utilities ---
-
-    /**
-     * Calculates the sum of debit amounts across journal lines.
-     *
-     * @param lines The lines to total.
-     * @return The total debit amount, or zero when no debit amounts are present.
-     */
-    public static MonetaryAmount totalDebits(List<JournalLine> lines) {
-        return lines.stream()
-                .map(JournalLine::debitAmount)
-                .reduce(MonetaryAmount.ZERO, MonetaryAmount::add);
-    }
-
-    /**
-     * Calculates the sum of credit amounts across journal lines.
-     *
-     * @param lines The lines to total.
-     * @return The total credit amount, or zero when no credit amounts are present.
-     */
-    public static MonetaryAmount totalCredits(List<JournalLine> lines) {
-        return lines.stream()
-                .map(JournalLine::creditAmount)
-                .reduce(MonetaryAmount.ZERO, MonetaryAmount::add);
-    }
-
-    // --- Validation Guards ---
 
     private static List<JournalLine> validateAndSortLines(List<JournalLine> rawLines) {
         if (rawLines == null || rawLines.size() < 2) {
-            throw new DomainException("JournalEntry must contain at least 2 lines (debit and credit)");
+            throw new DomainException("JournalEntry must contain at least 2 lines (1 debit and 1 credit)");
         }
 
         List<JournalLine> copy = new ArrayList<>(rawLines);
         copy.sort(Comparator.comparingInt(JournalLine::lineNumber));
 
-        // Enforce consecutive line numbering: 1, 2, 3...
         for (int i = 0; i < copy.size(); i++) {
             if (copy.get(i).lineNumber() != i + 1) {
                 throw new DomainException("Line numbers must be consecutive starting from 1");
             }
         }
-
         return Collections.unmodifiableList(copy);
     }
 
+    private static void validateEntryNumber(String entryNumber) {
+        if (entryNumber == null || entryNumber.isBlank()) {
+            throw new DomainException("entryNumber is required");
+        }
+        if (!ENTRY_NUMBER_PATTERN.matcher(entryNumber.trim()).matches()) {
+            throw new DomainException("entryNumber contains invalid characters: " + entryNumber);
+        }
+    }
+
     private static String validateCurrency(String rawCurrency) {
-        String code = requireNonBlank(rawCurrency, "currency").toUpperCase();
+        if (rawCurrency == null || rawCurrency.isBlank()) {
+            throw new DomainException("currency is required");
+        }
+        String clean = rawCurrency.trim().toUpperCase();
         try {
-            Currency.getInstance(code);
-            return code;
+            Currency.getInstance(clean);
+            return clean;
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Invalid ISO-4217 currency code: " + rawCurrency);
+            throw new DomainException("Invalid ISO-4217 currency code: " + rawCurrency);
         }
-    }
-
-    private static String requireNonBlank(String value, String fieldName) {
-        if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(fieldName + " must not be blank");
-        }
-        return value.trim();
-    }
-
-    // --- Getters ---
-
-    public String getId() { return id; }
-    public Long getVersion() { return version; }
-    public String getTenantId() { return tenantId; }
-    public String getEntryNumber() { return entryNumber; }
-    public String getReference() { return reference; }
-    public String getSourceType() { return sourceType; }
-    public EntryType getEntryType() { return entryType; }
-    public EntryStatus getStatus() { return status; }
-    public Instant getPostingDate() { return postingDate; }
-    public Instant getTransactionDate() { return transactionDate; }
-    public String getDescription() { return description; }
-    public String getPeriodId() { return periodId; }
-    public String getReversalOfEntryId() { return reversalOfEntryId; }
-    public String getReversedByEntryId() { return reversedByEntryId; }
-    public String getIdempotencyKey() { return idempotencyKey; }
-    public String getCurrency() { return currency; }
-    public List<JournalLine> getLines() { return lines; }
-    public MonetaryAmount getTotalAmount() { return totalAmount; }
-    public Map<String, String> getMetadata() { return metadata; }
-    public Instant getCreatedAt() { return createdAt; }
-    public String getCreatedBy() { return createdBy; }
-    public Instant getUpdatedAt() { return updatedAt; }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof JournalEntry that)) return false;
-        if (this.id != null && that.id != null) {
-            return Objects.equals(this.id, that.id);
-        }
-        return Objects.equals(this.tenantId, that.tenantId) && Objects.equals(this.entryNumber, that.entryNumber);
-    }
-
-    @Override
-    public int hashCode() {
-        return id != null ? Objects.hash(id) : Objects.hash(tenantId, entryNumber);
     }
 }
