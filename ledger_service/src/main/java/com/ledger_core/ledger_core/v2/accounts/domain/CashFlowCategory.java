@@ -1,4 +1,4 @@
-package com.ledger_core.ledger_core.accounts.domain.v2;
+package com.ledger_core.ledger_core.v2.accounts.domain;
 
 import java.util.Arrays;
 import java.util.Optional;
@@ -8,7 +8,7 @@ import java.util.Optional;
  * Statement of Cash Flows.
  *
  * @author amanfoundongithub
- * @version 2.0.0
+ * @version 2.1.0
  */
 public enum CashFlowCategory {
     
