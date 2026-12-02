@@ -13,6 +13,8 @@ import com.ledger_core.ledger_core.v2.accounts.application.AccountCommandService
 import com.ledger_core.ledger_core.v2.accounts.domain.Account;
 import com.ledger_core.ledger_core.v2.accounts.domain.AccountAuditLog.AuditAction;
 import com.ledger_core.ledger_core.v2.accounts.repository.AccountRepositoryV2;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -20,6 +22,8 @@ import java.util.Objects;
 
 @Service
 public class AccountCommandServiceImpl implements AccountCommandService {
+
+    private static final Logger log = LoggerFactory.getLogger(AccountCommandServiceImpl.class);
 
     private final AccountRepositoryV2 accountRepository;
     private final AccountAuditService auditService;
@@ -39,6 +43,7 @@ public class AccountCommandServiceImpl implements AccountCommandService {
         String normalizedCode = command.code().trim().toUpperCase();
 
         if (accountRepository.existsByTenantIdAndCode(tenantId, normalizedCode)) {
+            log.warn("Account code already exists tenantId={} code={}", tenantId, normalizedCode);
             throw new DomainException("Account code already exists for tenant: " + normalizedCode);
         }
 
@@ -75,8 +80,11 @@ public class AccountCommandServiceImpl implements AccountCommandService {
                 now
         );
 
+        log.debug("Persisting account tenantId={} code={} action={}", tenantId, normalizedCode, AuditAction.CREATED);
         Account saved = accountRepository.save(account);
         auditService.record(saved, AuditAction.CREATED, command.actor(), command.auditReason(), now);
+        log.info("Created account tenantId={} accountId={} code={} version={}",
+                tenantId, saved.getId(), saved.getCode(), saved.getVersion());
 
         return AccountResponse.from(saved);
     }
@@ -101,8 +109,14 @@ public class AccountCommandServiceImpl implements AccountCommandService {
                 now
         );
 
+        log.debug("Updating account tenantId={} accountId={} currentVersion={}",
+                command.tenantId(), account.getId(), account.getVersion());
         Account saved = accountRepository.save(account);
+        log.debug("Account saved tenantId={} accountId={} version={}",
+                command.tenantId(), saved.getId(), saved.getVersion());
         auditService.record(saved, AuditAction.UPDATED, command.actor(), command.auditReason(), now);
+        log.info("Updated account tenantId={} accountId={} version={}",
+                command.tenantId(), saved.getId(), saved.getVersion());
 
         return AccountResponse.from(saved);
     }
@@ -114,20 +128,26 @@ public class AccountCommandServiceImpl implements AccountCommandService {
                 .orElseThrow(() -> new DomainException("Account not found with id: " + accountId));
 
         if (!account.isActive()) {
+            log.debug("Account already inactive tenantId={} accountId={}", tenantId, accountId);
             return AccountResponse.from(account);
         }
 
         // Structural Invariant: Do not deactivate an account if it has active child accounts
         boolean hasChildren = accountRepository.existsByTenantIdAndParentId(tenantId, accountId);
         if (hasChildren) {
+            log.warn("Cannot deactivate account with child accounts tenantId={} accountId={}", tenantId, accountId);
             throw new DomainException("Cannot deactivate account with existing child accounts: " + account.getCode());
         }
 
         Instant now = Instant.now(clock);
         account.deactivate(actor, reason, now);
 
+        log.debug("Deactivating account tenantId={} accountId={} currentVersion={}",
+                tenantId, account.getId(), account.getVersion());
         Account saved = accountRepository.save(account);
         auditService.record(saved, AuditAction.DEACTIVATED, actor, reason, now);
+        log.info("Deactivated account tenantId={} accountId={} version={}",
+                tenantId, saved.getId(), saved.getVersion());
 
         return AccountResponse.from(saved);
     }
@@ -139,14 +159,19 @@ public class AccountCommandServiceImpl implements AccountCommandService {
                 .orElseThrow(() -> new DomainException("Account not found with id: " + accountId));
 
         if (account.isActive()) {
+            log.debug("Account already active tenantId={} accountId={}", tenantId, accountId);
             return AccountResponse.from(account);
         }
 
         Instant now = Instant.now(clock);
         account.activate(actor, reason, now);
 
+        log.debug("Activating account tenantId={} accountId={} currentVersion={}",
+                tenantId, account.getId(), account.getVersion());
         Account saved = accountRepository.save(account);
         auditService.record(saved, AuditAction.ACTIVATED, actor, reason, now);
+        log.info("Activated account tenantId={} accountId={} version={}",
+                tenantId, saved.getId(), saved.getVersion());
 
         return AccountResponse.from(saved);
     }
