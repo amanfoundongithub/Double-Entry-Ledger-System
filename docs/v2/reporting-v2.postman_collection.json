@@ -1,0 +1,193 @@
+{
+  "info": {
+    "_postman_id": "eb104806-20bd-4eb6-a82d-998628dfc203",
+    "name": "Ledger Reporting API v2",
+    "description": "Postman collection for v2 trial balance, income statement, balance sheet, cash-flow statement, and account-ledger endpoints. Configure baseUrl, tenantId, periodId, accountId, currency, and report dates.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5555",
+      "type": "string"
+    },
+    {
+      "key": "tenantId",
+      "value": "demo-tenant",
+      "type": "string"
+    },
+    {
+      "key": "accountId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "periodId",
+      "value": "2026-12",
+      "type": "string"
+    },
+    {
+      "key": "currency",
+      "value": "INR",
+      "type": "string"
+    },
+    {
+      "key": "asOfDate",
+      "value": "2026-12-02T23:59:59Z",
+      "type": "string"
+    },
+    {
+      "key": "startDate",
+      "value": "2026-12-01T00:00:00Z",
+      "type": "string"
+    },
+    {
+      "key": "endDate",
+      "value": "2026-12-02T23:59:59Z",
+      "type": "string"
+    },
+    {
+      "key": "ledgerStartDate",
+      "value": "2026-12-01",
+      "type": "string"
+    },
+    {
+      "key": "ledgerEndDate",
+      "value": "2026-12-02",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Get trial balance",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Trial balance returned', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v2/reports/trial-balance?currency={{currency}}&asOfDate={{asOfDate}}&periodId={{periodId}}"
+      }
+    },
+    {
+      "name": "Get income statement",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Income statement returned', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v2/reports/income-statement?currency={{currency}}&startDate={{startDate}}&endDate={{endDate}}"
+      }
+    },
+    {
+      "name": "Get balance sheet",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Balance sheet returned', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v2/reports/balance-sheet?currency={{currency}}&asOfDate={{asOfDate}}"
+      }
+    },
+    {
+      "name": "Get cash-flow statement",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Cash-flow statement returned', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v2/reports/cash-flow?currency={{currency}}&startDate={{startDate}}&endDate={{endDate}}"
+      }
+    },
+    {
+      "name": "Get account ledger",
+      "description": "Set accountId to an account belonging to the configured tenant.",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Account ledger returned', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v2/reports/account-ledger/{{accountId}}?startDate={{ledgerStartDate}}&endDate={{ledgerEndDate}}"
+      }
+    }
+  ]
+}
