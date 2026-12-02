@@ -5,10 +5,11 @@ import java.util.Optional;
 
 /**
  * The normal side of an account in the ledger for the double entry system. We
- * can assign them for all kinds of accounts.
+ * can assign them for all kinds of accounts, and this will help us for classifying
+ * the accounts.
  * 
  * @author amanfoundongithub
- * @version 2.0.0
+ * @version 2.1.0
  */
 public enum NormalSide {
 
