@@ -1,6 +1,6 @@
-package com.ledger_core.ledger_core.templates.api;
+package com.ledger_core.ledger_core.v1.templates.api;
 
-import com.ledger_core.ledger_core.templates.application.JournalEntryTemplateService;
+import com.ledger_core.ledger_core.v1.templates.application.JournalEntryTemplateService;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;

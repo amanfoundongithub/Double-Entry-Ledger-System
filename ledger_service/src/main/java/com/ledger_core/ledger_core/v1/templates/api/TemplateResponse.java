@@ -1,10 +1,10 @@
-package com.ledger_core.ledger_core.templates.api;
+package com.ledger_core.ledger_core.v1.templates.api;
 
-import com.ledger_core.ledger_core.templates.api.CreateTemplateRequest.TemplateScheduleDto;
-import com.ledger_core.ledger_core.templates.domain.JournalEntryTemplate;
-import com.ledger_core.ledger_core.templates.domain.JournalEntryTemplate.TemplateSchedule;
-import com.ledger_core.ledger_core.templates.domain.TemplateCategory;
-import com.ledger_core.ledger_core.templates.domain.TemplateLineDef;
+import com.ledger_core.ledger_core.v1.templates.api.CreateTemplateRequest.TemplateScheduleDto;
+import com.ledger_core.ledger_core.v1.templates.domain.JournalEntryTemplate;
+import com.ledger_core.ledger_core.v1.templates.domain.JournalEntryTemplate.TemplateSchedule;
+import com.ledger_core.ledger_core.v1.templates.domain.TemplateCategory;
+import com.ledger_core.ledger_core.v1.templates.domain.TemplateLineDef;
 import java.time.Instant;
 import java.util.List;
 
