@@ -27,9 +27,17 @@ import java.util.regex.Pattern;
  */
 @Document(collection = "accounts")
 @CompoundIndexes({
+        // Guarantees unique code per tenant.
         @CompoundIndex(name = "idx_tenant_code", def = "{'tenantId': 1, 'code': 1}", unique = true),
-        @CompoundIndex(name = "idx_tenant_type_active", def = "{'tenantId': 1, 'type': 1, 'active': 1}"),
-        @CompoundIndex(name = "idx_tenant_parent", def = "{'tenantId': 1, 'parentId': 1}")
+
+        // Supports chart-of-accounts hierarchy traversal and child checks.
+        @CompoundIndex(name = "idx_tenant_parent_code", def = "{'tenantId': 1, 'parentId': 1, 'code': 1}"),
+
+        // Supports active direct-posting account validation.
+        @CompoundIndex(name = "idx_tenant_posting", def = "{'tenantId': 1, 'active': 1, 'allowDirectPosting': 1, 'code': 1}"),
+
+        // Supports reporting and trial balance account lookups.
+        @CompoundIndex(name = "idx_tenant_type_active_code", def = "{'tenantId': 1, 'type': 1, 'active': 1, 'code': 1}")
 })
 public class Account {
 
