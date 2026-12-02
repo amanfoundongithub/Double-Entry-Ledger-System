@@ -2,6 +2,7 @@ package com.ledger_core.ledger_core.accounts.domain.v2;
 
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
+import org.springframework.data.mongodb.core.index.CompoundIndexes;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -16,7 +17,25 @@ import java.util.Objects;
  * @version 2.0.0
  */
 @Document(collection = "account_audit_logs")
-@CompoundIndex(name = "idx_audit_tenant_account_time", def = "{'tenantId': 1, 'accountId': 1, 'timestamp': -1}")
+@CompoundIndexes({
+        @CompoundIndex(
+                name = "idx_audit_tenant_account_time",
+                def = "{'tenantId': 1, 'accountId': 1, 'timestamp': -1}"
+        ),
+        @CompoundIndex(
+                name = "idx_audit_tenant_account_version",
+                def = "{'tenantId': 1, 'accountId': 1, 'accountVersion': 1}",
+                unique = true
+        ),
+        @CompoundIndex(
+                name = "idx_audit_tenant_actor_time",
+                def = "{'tenantId': 1, 'performedBy': 1, 'timestamp': -1}"
+        ),
+        @CompoundIndex(
+                name = "idx_audit_tenant_time",
+                def = "{'tenantId': 1, 'timestamp': -1}"
+        )
+})
 public class AccountAuditLog {
 
     @Id
