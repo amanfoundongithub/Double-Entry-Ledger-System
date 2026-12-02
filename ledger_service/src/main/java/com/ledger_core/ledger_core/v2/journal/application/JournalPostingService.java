@@ -42,7 +42,7 @@ import java.util.Set;
  * @author amanfoundongithub
  * @version 2.1.1
  */
-@Service
+@Service("journalPostingServiceV2")
 public class JournalPostingService {
 
     private static final Logger log = LoggerFactory.getLogger(JournalPostingService.class);
