@@ -1,0 +1,247 @@
+{
+  "info": {
+    "_postman_id": "f49e6f34-3103-44ba-9f34-f2f43bf9a211",
+    "name": "Ledger Journal API v2",
+    "description": "Postman collection for v2 journal posting, reversal, and query endpoints. Configure baseUrl, tenantId, periodId, account codes, and accountId. Post an entry before running requests that need journalEntryId or entryNumber; run Reverse journal entry last.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5555",
+      "type": "string"
+    },
+    {
+      "key": "tenantId",
+      "value": "demo-tenant",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "postman-user",
+      "type": "string"
+    },
+    {
+      "key": "periodId",
+      "value": "2026-12",
+      "type": "string"
+    },
+    {
+      "key": "currency",
+      "value": "INR",
+      "type": "string"
+    },
+    {
+      "key": "debitAccountCode",
+      "value": "1000",
+      "type": "string"
+    },
+    {
+      "key": "creditAccountCode",
+      "value": "4000",
+      "type": "string"
+    },
+    {
+      "key": "accountId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "journalEntryId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "entryNumber",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Post journal entry",
+      "description": "Posts a balanced entry. Set debitAccountCode and creditAccountCode to active, directly-postable accounts in the configured tenant, and use an open period.",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('postIdempotencyKey', 'journal-post-' + Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Journal entry created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "if (pm.response.code === 201) {",
+              "    const entry = pm.response.json();",
+              "    if (entry.id) pm.collectionVariables.set('journalEntryId', entry.id);",
+              "    if (entry.entryNumber) pm.collectionVariables.set('entryNumber', entry.entryNumber);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          },
+          {
+            "key": "X-User-ID",
+            "value": "{{userId}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{postIdempotencyKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reference\": \"POSTMAN-JOURNAL-ENTRY\",\n  \"sourceType\": \"MANUAL_JOURNAL\",\n  \"entryType\": \"STANDARD\",\n  \"postingDate\": null,\n  \"transactionDate\": null,\n  \"description\": \"Postman v2 journal test entry\",\n  \"periodId\": \"{{periodId}}\",\n  \"currency\": \"{{currency}}\",\n  \"lines\": [\n    {\n      \"accountCode\": \"{{debitAccountCode}}\",\n      \"debitAmount\": 125.00,\n      \"creditAmount\": null,\n      \"memo\": \"Postman test debit\",\n      \"cashFlowCategory\": \"NONE\",\n      \"metadata\": {}\n    },\n    {\n      \"accountCode\": \"{{creditAccountCode}}\",\n      \"debitAmount\": null,\n      \"creditAmount\": 125.00,\n      \"memo\": \"Postman test credit\",\n      \"cashFlowCategory\": \"NONE\",\n      \"metadata\": {}\n    }\n  ],\n  \"metadata\": {\n    \"source\": \"postman\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v2/journal-entries"
+      }
+    },
+    {
+      "name": "Get journal entry by ID",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v2/journal-entries/{{journalEntryId}}"
+      }
+    },
+    {
+      "name": "Get journal entry by number",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v2/journal-entries/number/{{entryNumber}}"
+      }
+    },
+    {
+      "name": "List journal entries",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v2/journal-entries?status=POSTED&page=0&size=50&sort=postingDate,desc"
+      }
+    },
+    {
+      "name": "List journal entries by account",
+      "description": "Set accountId to an account in the configured tenant.",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v2/journal-entries/account/{{accountId}}?page=0&size=50&sort=postingDate,desc"
+      }
+    },
+    {
+      "name": "List journal entries by period",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v2/journal-entries/period/{{periodId}}?status=POSTED"
+      }
+    },
+    {
+      "name": "Reverse journal entry",
+      "description": "Run after the query requests; this changes the original entry's status to REVERSED.",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('reverseIdempotencyKey', 'journal-reverse-' + Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Journal entry reversed', function () {",
+              "    pm.response.to.have.status(201);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          },
+          {
+            "key": "X-User-ID",
+            "value": "{{userId}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{reverseIdempotencyKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Postman v2 reversal test\",\n  \"periodId\": \"{{periodId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v2/journal-entries/{{journalEntryId}}/reverse"
+      }
+    }
+  ]
+}
