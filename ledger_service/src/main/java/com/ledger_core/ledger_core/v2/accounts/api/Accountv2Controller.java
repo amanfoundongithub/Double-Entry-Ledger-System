@@ -7,8 +7,11 @@ import com.ledger_core.ledger_core.v2.accounts.application.AccountQueryService;
 import com.ledger_core.ledger_core.v2.accounts.domain.AccountAuditLog;
 import com.ledger_core.ledger_core.v2.accounts.domain.AccountType;
 import com.ledger_core.ledger_core.v2.accounts.repository.AccountAuditLogRepositoryV2;
+import com.ledger_core.ledger_core.v2.shared.constants.HeaderConstants;
 
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -32,12 +35,14 @@ import java.time.ZoneOffset;
 import java.util.List;
 
 /**
- * HTTP endpoints for managing version 2 accounts.
+ * REST controller endpoint for managing account 
+ * services & audit controls. 
  *
  * @author amanfoundongithub
- * @version 2.1.0
+ * @version 2.1.1
  */
 @RestController
+@RequiredArgsConstructor 
 @RequestMapping("/api/v2/accounts")
 public class Accountv2Controller {
 
@@ -45,18 +50,6 @@ public class Accountv2Controller {
     private final AccountQueryService queryService;
     private final AccountLedgerService ledgerService;
     private final AccountAuditLogRepositoryV2 auditLogRepository;
-
-    public Accountv2Controller(
-            AccountCommandService commandService,
-            AccountQueryService queryService,
-            AccountLedgerService ledgerService,
-            AccountAuditLogRepositoryV2 auditLogRepository
-    ) {
-        this.commandService = commandService;
-        this.queryService = queryService;
-        this.ledgerService = ledgerService;
-        this.auditLogRepository = auditLogRepository;
-    }
 
     /**
      * Creates an account.
@@ -68,8 +61,8 @@ public class Accountv2Controller {
      */
     @PostMapping
     public ResponseEntity<AccountResponse> createAccount(
-            @RequestHeader("X-Tenant-ID") String tenantId,
-            @RequestHeader(value = "X-User-ID", defaultValue = "SYSTEM") String actor,
+            @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
+            @RequestHeader(value = HeaderConstants.X_USER_ID_KEY, defaultValue = "SYSTEM") String actor,
             @Valid @RequestBody CreateAccountRequest request
     ) {
         AccountResponse response = commandService.createAccount(request.toCommand(tenantId, actor));
@@ -88,8 +81,8 @@ public class Accountv2Controller {
      */
     @PutMapping("/{id}")
     public ResponseEntity<AccountResponse> updateAccount(
-            @RequestHeader("X-Tenant-ID") String tenantId,
-            @RequestHeader(value = "X-User-ID", defaultValue = "SYSTEM") String actor,
+            @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
+            @RequestHeader(value = HeaderConstants.X_USER_ID_KEY, defaultValue = "SYSTEM") String actor,
             @PathVariable String id,
             @Valid @RequestBody UpdateAccountRequest request
     ) {
@@ -108,8 +101,8 @@ public class Accountv2Controller {
      */
     @PatchMapping("/{id}/deactivate")
     public ResponseEntity<AccountResponse> deactivateAccount(
-            @RequestHeader("X-Tenant-ID") String tenantId,
-            @RequestHeader(value = "X-User-ID", defaultValue = "SYSTEM") String actor,
+            @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
+            @RequestHeader(value = HeaderConstants.X_USER_ID_KEY, defaultValue = "SYSTEM") String actor,
             @PathVariable String id,
             @Valid @RequestBody DeactivateAccountRequest request
     ) {
@@ -127,8 +120,8 @@ public class Accountv2Controller {
      */
     @PatchMapping("/{id}/activate")
     public ResponseEntity<AccountResponse> activateAccount(
-            @RequestHeader("X-Tenant-ID") String tenantId,
-            @RequestHeader(value = "X-User-ID", defaultValue = "SYSTEM") String actor,
+            @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
+            @RequestHeader(value = HeaderConstants.X_USER_ID_KEY, defaultValue = "SYSTEM") String actor,
             @PathVariable String id,
             @RequestParam(defaultValue = "Manual reactivation") String reason
     ) {
@@ -144,7 +137,7 @@ public class Accountv2Controller {
      */
     @GetMapping("/{id}")
     public ResponseEntity<AccountResponse> getById(
-            @RequestHeader("X-Tenant-ID") String tenantId,
+            @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
             @PathVariable String id
     ) {
         return ResponseEntity.ok(queryService.getById(tenantId, id));
@@ -159,7 +152,7 @@ public class Accountv2Controller {
      */
     @GetMapping("/code/{code}")
     public ResponseEntity<AccountResponse> getByCode(
-            @RequestHeader("X-Tenant-ID") String tenantId,
+            @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
             @PathVariable String code
     ) {
         return ResponseEntity.ok(queryService.getByCode(tenantId, code));
@@ -176,7 +169,7 @@ public class Accountv2Controller {
      */
     @GetMapping
     public ResponseEntity<Page<AccountResponse>> listAccounts(
-            @RequestHeader("X-Tenant-ID") String tenantId,
+            @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
             @RequestParam(required = false) AccountType type,
             @RequestParam(required = false) Boolean activeOnly,
             @PageableDefault(size = 50, sort = "code", direction = Sort.Direction.ASC) Pageable pageable
@@ -192,7 +185,7 @@ public class Accountv2Controller {
      */
     @GetMapping("/tree")
     public ResponseEntity<List<AccountTreeNode>> getChartOfAccountsTree(
-            @RequestHeader("X-Tenant-ID") String tenantId
+            @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId
     ) {
         return ResponseEntity.ok(queryService.getChartOfAccountsTree(tenantId));
     }
@@ -207,7 +200,7 @@ public class Accountv2Controller {
      */
     @GetMapping("/{id}/audit-logs")
     public ResponseEntity<Page<AccountAuditLog>> getAccountAuditTrail(
-            @RequestHeader("X-Tenant-ID") String tenantId,
+            @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
             @PathVariable String id,
             @PageableDefault(size = 20, sort = "timestamp", direction = Sort.Direction.DESC) Pageable pageable
     ) {
@@ -227,7 +220,7 @@ public class Accountv2Controller {
      */
     @GetMapping("/{accountId}/ledger")
     public ResponseEntity<AccountLedgerResponse> getAccountLedger(
-            @RequestHeader("X-Tenant-ID") String tenantId,
+            @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
             @PathVariable String accountId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate
