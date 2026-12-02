@@ -73,7 +73,7 @@ class StatementEngineIntegrationTest {
     private void stubAccountTotals(List<AccountTotalInput> inputs) {
         try {
             Class<?> rawTotalsClass = Class.forName(
-                    "com.ledger_core.ledger_core.reporting.application.StatementEngineService$RawAccountTotals"
+                    "com.ledger_core.ledger_core.v1.reporting.application.StatementEngineService$RawAccountTotals"
             );
             var ctor = rawTotalsClass.getDeclaredConstructor(String.class, Decimal128.class, Decimal128.class);
             ctor.setAccessible(true);
