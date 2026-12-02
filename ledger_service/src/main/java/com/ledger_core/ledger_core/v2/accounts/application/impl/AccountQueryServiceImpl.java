@@ -1,12 +1,13 @@
-package com.ledger_core.ledger_core.accounts.application.v2.impl;
+package com.ledger_core.ledger_core.v2.accounts.application.impl;
 
 import com.ledger_core.ledger_core.accounts.api.v2.AccountResponse;
 import com.ledger_core.ledger_core.accounts.api.v2.AccountTreeNode;
-import com.ledger_core.ledger_core.accounts.application.v2.AccountQueryService;
-import com.ledger_core.ledger_core.accounts.domain.v2.Account;
-import com.ledger_core.ledger_core.accounts.domain.v2.AccountType;
-import com.ledger_core.ledger_core.accounts.infrastructure.v2.AccountRepositoryV2;
 import com.ledger_core.ledger_core.shared.exceptions.DomainException;
+import com.ledger_core.ledger_core.v2.accounts.application.AccountQueryService;
+import com.ledger_core.ledger_core.v2.accounts.domain.Account;
+import com.ledger_core.ledger_core.v2.accounts.domain.AccountType;
+import com.ledger_core.ledger_core.v2.accounts.repository.AccountRepositoryV2;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -56,12 +57,7 @@ public class AccountQueryServiceImpl implements AccountQueryService {
     }
 
     @Override
-    public Page<AccountResponse> listAccounts(
-            String tenantId,
-            AccountType type,
-            Boolean activeOnly,
-            Pageable pageable
-    ) {
+    public Page<AccountResponse> listAccounts(String tenantId, AccountType type, Boolean activeOnly, Pageable pageable) {
         Page<Account> page;
         if (type != null && Boolean.TRUE.equals(activeOnly)) {
             page = accountRepository.findByTenantIdAndTypeAndActive(
