@@ -1,8 +1,8 @@
 package com.ledger_core.ledger_core.v2.accounts.application;
 
-import com.ledger_core.ledger_core.accounts.api.v2.AccountResponse;
-import com.ledger_core.ledger_core.accounts.api.v2.CreateAccountCommand;
-import com.ledger_core.ledger_core.accounts.api.v2.UpdateAccountCommand;
+import com.ledger_core.ledger_core.v2.accounts.api.AccountResponse;
+import com.ledger_core.ledger_core.v2.accounts.api.CreateAccountCommand;
+import com.ledger_core.ledger_core.v2.accounts.api.UpdateAccountCommand;
 
 /**
  * Defines account mutation operations for version 2 accounts.
