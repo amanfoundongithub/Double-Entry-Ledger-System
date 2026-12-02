@@ -38,6 +38,11 @@ public class DomainEventPublisher {
         enqueue(AGGREGATE_JOURNAL_ENTRY, entry.entryNumber(), EVENT_ENTRY_POSTED, buildPayload(entry));
     }
 
+    public void enqueueJournalEntryPosted(
+            com.ledger_core.ledger_core.v2.journal.domain.JournalEntry entry) {
+        enqueue(AGGREGATE_JOURNAL_ENTRY, entry.entryNumber(), EVENT_ENTRY_POSTED, buildPayload(entry));
+    }
+
     public void enqueueJournalEntryReversed(JournalEntry reversalEntry) {
         enqueue(AGGREGATE_JOURNAL_ENTRY, reversalEntry.entryNumber(), EVENT_ENTRY_REVERSED,
                 buildPayload(reversalEntry));
@@ -54,16 +59,42 @@ public class DomainEventPublisher {
     }
 
     private String buildPayload(JournalEntry entry) {
+        return buildPayload(
+                entry.id(),
+                entry.entryNumber(),
+                entry.status().name(),
+                entry.periodId(),
+                entry.totalAmount().value().toPlainString(),
+                entry.postingDate().toString());
+    }
+
+    private String buildPayload(com.ledger_core.ledger_core.v2.journal.domain.JournalEntry entry) {
+        return buildPayload(
+                entry.id(),
+                entry.entryNumber(),
+                entry.status().name(),
+                entry.periodId(),
+                entry.totalAmount().value().toPlainString(),
+                entry.postingDate().toString());
+    }
+
+    private String buildPayload(
+            String entryId,
+            String entryNumber,
+            String status,
+            String periodId,
+            String total,
+            String postingDate) {
         try {
             String correlationId = MDC.get(CorrelationContext.MDC_KEY);
             Map<String, Object> body = Map.of(
                     "correlationId", correlationId != null ? correlationId : "",
-                    "entryId", entry.id() != null ? entry.id() : "",
-                    "entryNumber", entry.entryNumber(),
-                    "status", entry.status().name(),
-                    "periodId", entry.periodId(),
-                    "total", entry.totalAmount().value().toPlainString(),
-                    "postingDate", entry.postingDate().toString());
+                    "entryId", entryId != null ? entryId : "",
+                    "entryNumber", entryNumber,
+                    "status", status,
+                    "periodId", periodId,
+                    "total", total,
+                    "postingDate", postingDate);
             return jsonMapper.writeValueAsString(body);
         } catch (JacksonException e) {
             throw new IllegalStateException("Failed to serialize outbox event payload", e);
