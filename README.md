@@ -35,14 +35,13 @@ LedgerCore is an accrual-based, double-entry general ledger. A Spring Boot REST 
 │   └── Dockerfile
 └── ledger_service/
     ├── src/main/java/com/ledger_core/ledger_core/
-    │   ├── accounts/
-    │   ├── idempotency/
-    │   ├── journal/
-    │   ├── outbox/
-    │   ├── periods/
-    │   ├── reporting/
-    │   ├── shared/
-    │   └── templates/
+    │   ├── accounts/       # Existing API
+    │   ├── idempotency/    # Existing API
+    │   ├── journal/        # Existing API
+    │   ├── periods/        # Existing API
+    │   ├── reporting/      # Existing API
+    │   ├── templates/
+    │   └── v2/             # Versioned accounts, journal, periods, reporting, and idempotency
     └── Dockerfile
 ```
 
@@ -120,38 +119,14 @@ The Angular dev server proxies `/api` to `http://localhost:5555`.
 
 The root route redirects to `/journal`.
 
-## API overview
+## API versions
 
-All business endpoints are rooted at `/api/v1`.
+The backend exposes the existing API at `/api/v1` and the newer, independently versioned API at `/api/v2`. Both versions can run side by side.
 
-| Resource | Available operations |
-| :--- | :--- |
-| Accounts | List, get by ID, get by code, create, deactivate, and retrieve an account ledger |
-| Journal entries | Post, list by account, list recent entries, get by ID or entry number, and reverse |
-| Accounting periods | List, get, create, close, lock, and reopen |
-| Reports | Trial balance, income statement, balance sheet, and cash-flow statement |
-| Templates | List, get, create, delete, and advance a recurring schedule |
+- [API v1 guide](./docs/v1/README.md): existing accounts, journal, periods, reports, and templates API.
+- [API v2 guide](./docs/v2/README.md): tenant-scoped APIs, v2 improvements, routes, headers, and Postman examples.
 
-Mutation endpoints require an `Idempotency-Key` header. Requests may include `X-Correlation-Id` for tracing.
-
-### Journal and template endpoints
-
-```text
-GET    /api/v1/journal-entries?accountId={id}
-GET    /api/v1/journal-entries/recent?limit={1-100}
-GET    /api/v1/journal-entries/{id}
-GET    /api/v1/journal-entries/number/{entryNumber}
-POST   /api/v1/journal-entries
-POST   /api/v1/journal-entries/{id}/reverse
-
-GET    /api/v1/templates
-GET    /api/v1/templates/{id}
-POST   /api/v1/templates
-DELETE /api/v1/templates/{id}
-POST   /api/v1/templates/{id}/advance-schedule
-```
-
-Template schedules support `NONE`, `WEEKLY`, `MONTHLY`, `QUARTERLY`, and `YEARLY`, a positive interval, a next-run date, and automatic date advancement after posting.
+Both versions support journal posting and reversal with `Idempotency-Key`. V2 scopes these keys to the tenant and uses separate persistence collections for its account, journal, period, and idempotency data. Requests may include `X-Correlation-Id` for tracing.
 
 ## Validation
 
