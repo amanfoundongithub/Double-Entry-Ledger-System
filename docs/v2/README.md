@@ -5,13 +5,14 @@ The v2 API is available under `/api/v2` and runs alongside v1. It has dedicated 
 - `accounts_v2`
 - `journal_entries_v2`
 - `accounting_periods_v2`
+- `journal_entry_templates_v2`
 - `idempotency_records_v2`
 
 ## Request headers
 
 All v2 endpoints require `X-Tenant-ID`. Write operations that accept an actor support `X-User-ID`, which defaults to `SYSTEM`.
 
-V2 journal posting and reversal require `Idempotency-Key`. The key is scoped to the tenant: matching requests replay the stored response, different payloads using the same key are rejected, and concurrent requests using the same key are guarded. Idempotency is currently used for journal post and reversal, not every v2 write endpoint.
+V2 journal posting, reversal, and template instantiation require `Idempotency-Key`. The key is scoped to the tenant: matching requests replay the stored response, different payloads using the same key are rejected, and concurrent requests using the same key are guarded. Idempotency is not used for every v2 write endpoint.
 
 ## Resources
 
@@ -20,6 +21,7 @@ V2 journal posting and reversal require `Idempotency-Key`. The key is scoped to 
 | Accounts | `/api/v2/accounts` | Create and update; activate/deactivate; list and filter; get by ID or code; retrieve chart tree, audit history, and account ledger |
 | Journal entries | `/api/v2/journal-entries` | Post, reverse, list/filter, get by ID or entry number, and query by account or period |
 | Accounting periods | `/api/v2/periods` | Create, list/filter, get by code, look up by date, list by fiscal year, start adjustments, close, reopen, and lock |
+| Journal templates | `/api/v2/templates` | Create and update; activate/deactivate; list and filter; get by ID or code; manage schedules; instantiate and post |
 | Reports | `/api/v2/reports` | Trial balance, income statement, balance sheet, cash-flow statement, and account ledger |
 
 ## Improvements in v2
