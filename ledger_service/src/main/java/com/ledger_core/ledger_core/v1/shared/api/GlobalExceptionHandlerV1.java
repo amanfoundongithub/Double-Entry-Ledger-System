@@ -1,4 +1,4 @@
-package com.ledger_core.ledger_core.shared.api;
+package com.ledger_core.ledger_core.v1.shared.api;
 
 import com.ledger_core.ledger_core.shared.audit.CorrelationContext;
 import com.ledger_core.ledger_core.shared.exceptions.DomainException;
@@ -15,8 +15,20 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.time.Instant;
 import java.util.stream.Collectors;
 
-@RestControllerAdvice
-public class GlobalExceptionHandler {
+/**
+ *
+ * Legacy helper to control APIs for v1. The corresponding advisor will be
+ * updated in v2 as well. For now, we are protecting v1. 
+ * 
+ * @author amanfoundongithub
+ * @version 1.2.2
+ * 
+ */
+@RestControllerAdvice(
+    basePackages = "com.ledger_core.ledger_core.v1",
+    name = "RestControllerAdvisorV1"
+)
+public class GlobalExceptionHandlerV1 {
 
     @ExceptionHandler(ImbalancedEntryException.class)
     public ProblemDetail handleImbalancedEntry(ImbalancedEntryException ex) {
