@@ -1,6 +1,6 @@
 package com.ledger_core.ledger_core.v1.reporting.application;
 
-import com.ledger_core.ledger_core.shared.money.MonetaryAmount;
+import com.ledger_core.ledger_core.v1.shared.money.MonetaryAmount;
 import com.ledger_core.ledger_core.v1.accounts.domain.Account;
 import com.ledger_core.ledger_core.v1.accounts.infrastructure.AccountRepository;
 import com.ledger_core.ledger_core.v1.journal.domain.EntryStatus;

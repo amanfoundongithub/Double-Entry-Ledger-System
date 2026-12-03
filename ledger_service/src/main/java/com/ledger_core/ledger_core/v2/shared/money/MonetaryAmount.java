@@ -1,4 +1,4 @@
-package com.ledger_core.ledger_core.shared.money;
+package com.ledger_core.ledger_core.v2.shared.money;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -61,5 +61,4 @@ public record MonetaryAmount(BigDecimal value) implements Comparable<MonetaryAmo
     public int compareTo(MonetaryAmount other) {
         return this.value.compareTo(other.value);
     }
-    
 }

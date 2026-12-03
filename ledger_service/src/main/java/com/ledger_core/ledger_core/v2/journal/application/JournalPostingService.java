@@ -1,7 +1,7 @@
 package com.ledger_core.ledger_core.v2.journal.application;
 
 import com.ledger_core.ledger_core.outbox.application.DomainEventPublisher;
-import com.ledger_core.ledger_core.shared.money.MonetaryAmount;
+import com.ledger_core.ledger_core.v2.shared.money.MonetaryAmount;
 import com.ledger_core.ledger_core.v2.shared.exceptions.DomainException;
 import com.ledger_core.ledger_core.v2.accounts.domain.Account;
 import com.ledger_core.ledger_core.v2.accounts.domain.CashFlowCategory;

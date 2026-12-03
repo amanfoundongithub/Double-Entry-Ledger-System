@@ -1,7 +1,7 @@
 package com.ledger_core.ledger_core.v1.journal.application;
 
 import com.ledger_core.ledger_core.outbox.application.DomainEventPublisher;
-import com.ledger_core.ledger_core.shared.money.MonetaryAmount;
+import com.ledger_core.ledger_core.v1.shared.money.MonetaryAmount;
 import com.ledger_core.ledger_core.v1.journal.api.JournalEntryResponse;
 import com.ledger_core.ledger_core.v1.journal.domain.EntryStatus;
 import com.ledger_core.ledger_core.v1.journal.domain.JournalEntry;

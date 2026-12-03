@@ -1,6 +1,6 @@
 package com.ledger_core.ledger_core.v2.journal.infrastructure;
 
-import com.ledger_core.ledger_core.shared.money.MonetaryAmount;
+import com.ledger_core.ledger_core.v2.shared.money.MonetaryAmount;
 import com.ledger_core.ledger_core.v2.journal.domain.EntryStatus;
 import com.ledger_core.ledger_core.v2.journal.domain.EntryType;
 import com.ledger_core.ledger_core.v2.journal.domain.JournalEntry;
