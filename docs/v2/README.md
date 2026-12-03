@@ -39,6 +39,7 @@ Import these collections into Postman. Set `baseUrl` to the running service URL 
 
 - [Accounts v2](./accounts-v2.postman_collection.json)
 - [Journal v2](./journal-v2.postman_collection.json)
+- [Templates v2](./templates-v2.postman_collection.json)
 - [Periods v2](./periods-v2.postman_collection.json)
 - [Reporting v2](./reporting-v2.postman_collection.json)
 
