@@ -1,6 +1,6 @@
 package com.ledger_core.ledger_core.v2.reporting.application;
 
-import com.ledger_core.ledger_core.shared.exceptions.DomainException;
+import com.ledger_core.ledger_core.v1.shared.exceptions.DomainException;
 import com.ledger_core.ledger_core.v2.accounts.domain.Account;
 import com.ledger_core.ledger_core.v2.accounts.domain.NormalSide;
 import com.ledger_core.ledger_core.v2.accounts.repository.AccountRepositoryV2;

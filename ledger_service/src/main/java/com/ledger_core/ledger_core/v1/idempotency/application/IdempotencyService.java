@@ -1,8 +1,8 @@
 package com.ledger_core.ledger_core.v1.idempotency.application;
 
-import com.ledger_core.ledger_core.shared.exceptions.DomainException;
 import com.ledger_core.ledger_core.v1.idempotency.domain.IdempotencyRecord;
 import com.ledger_core.ledger_core.v1.idempotency.infrastructure.IdempotencyRepository;
+import com.ledger_core.ledger_core.v1.shared.exceptions.DomainException;
 
 import org.springframework.stereotype.Service;
 

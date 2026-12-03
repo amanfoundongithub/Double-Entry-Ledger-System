@@ -1,4 +1,4 @@
-package com.ledger_core.ledger_core.shared.exceptions;
+package com.ledger_core.ledger_core.v1.shared.exceptions;
 
 public class PeriodClosedException extends DomainException {
 

@@ -1,8 +1,8 @@
 package com.ledger_core.ledger_core.v2.shared.api;
 
 import com.ledger_core.ledger_core.shared.audit.CorrelationContext;
-import com.ledger_core.ledger_core.shared.exceptions.DomainException;
-import com.ledger_core.ledger_core.shared.exceptions.ImbalancedEntryException;
+import com.ledger_core.ledger_core.v1.shared.exceptions.DomainException;
+import com.ledger_core.ledger_core.v1.shared.exceptions.ImbalancedEntryException;
 import com.ledger_core.ledger_core.v2.shared.exceptions.PeriodClosedException;
 
 import org.slf4j.MDC;

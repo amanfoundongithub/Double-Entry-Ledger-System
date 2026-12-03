@@ -1,6 +1,6 @@
 package com.ledger_core.ledger_core.v2.idempotency.application;
 
-import com.ledger_core.ledger_core.shared.exceptions.DomainException;
+import com.ledger_core.ledger_core.v1.shared.exceptions.DomainException;
 import com.ledger_core.ledger_core.v2.idempotency.domain.IdempotencyRecord;
 import com.ledger_core.ledger_core.v2.idempotency.domain.IdempotencyStatus;
 import com.ledger_core.ledger_core.v2.idempotency.infrastructure.IdempotencyRepositoryV2;

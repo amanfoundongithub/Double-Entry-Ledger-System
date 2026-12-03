@@ -1,6 +1,6 @@
 package com.ledger_core.ledger_core.v2.shared.exceptions;
 
-import com.ledger_core.ledger_core.shared.exceptions.DomainException;
+import com.ledger_core.ledger_core.v1.shared.exceptions.DomainException;
 
 /**
  * Indicates that posting is prohibited because an accounting period is closed

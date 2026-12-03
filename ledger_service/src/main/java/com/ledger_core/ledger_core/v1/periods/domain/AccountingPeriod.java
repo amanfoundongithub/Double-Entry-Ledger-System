@@ -1,8 +1,9 @@
 package com.ledger_core.ledger_core.v1.periods.domain;
 
-import com.ledger_core.ledger_core.shared.exceptions.DomainException;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+
+import com.ledger_core.ledger_core.v1.shared.exceptions.DomainException;
 
 import java.time.Instant;
 import java.util.Objects;

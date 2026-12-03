@@ -1,6 +1,6 @@
 package com.ledger_core.ledger_core.v2.accounts.application.impl;
 
-import com.ledger_core.ledger_core.shared.exceptions.DomainException;
+import com.ledger_core.ledger_core.v1.shared.exceptions.DomainException;
 import com.ledger_core.ledger_core.v2.accounts.api.AccountResponse;
 import com.ledger_core.ledger_core.v2.accounts.api.AccountTreeNode;
 import com.ledger_core.ledger_core.v2.accounts.application.AccountQueryService;
