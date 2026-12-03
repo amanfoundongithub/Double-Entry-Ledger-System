@@ -1,6 +1,6 @@
-# LedgerCore UI v2
+# LedgerCore UI
 
-The standalone Angular frontend for the LedgerCore v2 API. The existing `ledger-core-ui` remains the v1 frontend.
+The standalone Angular frontend for the LedgerCore API, kept separate from the existing `ledger-core-ui` application.
 
 ## Features
 
@@ -9,11 +9,11 @@ The standalone Angular frontend for the LedgerCore v2 API. The existing `ledger-
 - Accounting-period creation and lifecycle actions
 - Trial balance, income statement, balance sheet, cash-flow, and account-ledger reports
 - Tenant-scoped template browsing and instantiate-and-post
-- Persistent tenant selection; v2 requests include `X-Tenant-ID` and mutation requests include `X-User-ID`
+- Persistent tenant selection; requests to `/api/v2` include `X-Tenant-ID` and mutation requests include `X-User-ID`
 
 ## UI structure
 
-The workbench provides navigation and tenant selection. Each v2 area is implemented as an independent standalone component under `src/app/features/`: accounts, journal, periods, reports, and templates. Shared layout and responsive feature styles live in `src/app/app.scss` and `src/app/features/v2-workbench/workbench-styles.scss`.
+The workbench provides navigation and tenant selection. Each area is implemented as an independent standalone component under `src/app/features/`: accounts, journal, periods, reports, and templates. Shared layout and responsive feature styles live in `src/app/app.scss` and `src/app/features/workbench/workbench-styles.scss`.
 
 ## Development
 

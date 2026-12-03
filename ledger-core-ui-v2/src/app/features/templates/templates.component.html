@@ -10,7 +10,7 @@
     @if (loading()) {
       <p class="empty-state">Loading templates…</p>
     } @else if (templates().length === 0) {
-      <div class="empty-state"><strong>No templates available</strong><span>Create templates through the v2 API to make them available here.</span></div>
+      <div class="empty-state"><strong>No templates available</strong><span>Create templates through the API to make them available here.</span></div>
     } @else {
       <div class="template-list">
         @for (template of templates(); track template.id) {

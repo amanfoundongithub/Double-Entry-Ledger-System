@@ -7,8 +7,8 @@ import {
   EntryType,
   JournalEntry,
   Period,
-} from '../../core/models/ledger-v2.models';
-import { LedgerV2ApiService } from '../../core/services/ledger-v2-api.service';
+} from '../../core/models/ledger.models';
+import { LedgerApiService } from '../../core/services/ledger-api.service';
 import { NotificationService } from '../../core/services/notification.service';
 
 interface JournalLineDraft {
@@ -19,15 +19,15 @@ interface JournalLineDraft {
 }
 
 @Component({
-  selector: 'app-journal-v2',
+  selector: 'app-journal',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './journal-v2.component.html',
+  templateUrl: './journal.component.html',
 })
-export class JournalV2Component implements OnChanges {
+export class JournalComponent implements OnChanges {
   readonly tenantId = input.required<string>();
 
-  private readonly api = inject(LedgerV2ApiService);
+  private readonly api = inject(LedgerApiService);
   private readonly notifications = inject(NotificationService);
 
   readonly accounts = signal<Account[]>([]);

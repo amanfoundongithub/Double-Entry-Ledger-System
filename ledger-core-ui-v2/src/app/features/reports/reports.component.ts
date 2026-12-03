@@ -2,22 +2,22 @@ import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, input, OnChanges, signal, SimpleChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Account } from '../../core/models/ledger-v2.models';
-import { LedgerV2ApiService } from '../../core/services/ledger-v2-api.service';
+import { Account } from '../../core/models/ledger.models';
+import { LedgerApiService } from '../../core/services/ledger-api.service';
 import { NotificationService } from '../../core/services/notification.service';
 
 type ReportType = 'trial-balance' | 'income-statement' | 'balance-sheet' | 'cash-flow' | 'account-ledger';
 
 @Component({
-  selector: 'app-reports-v2',
+  selector: 'app-reports',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './reports-v2.component.html',
+  templateUrl: './reports.component.html',
 })
-export class ReportsV2Component implements OnChanges {
+export class ReportsComponent implements OnChanges {
   readonly tenantId = input.required<string>();
 
-  private readonly api = inject(LedgerV2ApiService);
+  private readonly api = inject(LedgerApiService);
   private readonly notifications = inject(NotificationService);
 
   readonly accounts = signal<Account[]>([]);

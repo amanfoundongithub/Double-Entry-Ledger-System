@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, signal } from '@angular/core';
-import { ProblemDetail } from '../models/ledger-v2.models';
+import { ProblemDetail } from '../models/ledger.models';
 
 export type ToastKind = 'success' | 'error' | 'info';
 

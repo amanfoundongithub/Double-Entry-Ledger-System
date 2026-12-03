@@ -8,20 +8,20 @@ import {
   CashFlowCategory,
   CreateAccountRequest,
   NormalSide,
-} from '../../core/models/ledger-v2.models';
-import { LedgerV2ApiService } from '../../core/services/ledger-v2-api.service';
+} from '../../core/models/ledger.models';
+import { LedgerApiService } from '../../core/services/ledger-api.service';
 import { NotificationService } from '../../core/services/notification.service';
 
 @Component({
-  selector: 'app-accounts-v2',
+  selector: 'app-accounts',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './accounts-v2.component.html',
+  templateUrl: './accounts.component.html',
 })
-export class AccountsV2Component implements OnChanges {
+export class AccountsComponent implements OnChanges {
   readonly tenantId = input.required<string>();
 
-  private readonly api = inject(LedgerV2ApiService);
+  private readonly api = inject(LedgerApiService);
   private readonly notifications = inject(NotificationService);
 
   readonly accounts = signal<Account[]>([]);
@@ -93,7 +93,7 @@ export class AccountsV2Component implements OnChanges {
       currency: 'INR',
       description: '',
       allowDirectPosting: true,
-      reason: 'Created in LedgerCore UI v2',
+      reason: 'Created in LedgerCore UI',
     };
   }
 }

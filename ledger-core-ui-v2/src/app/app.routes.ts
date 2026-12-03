@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
-import { V2WorkbenchComponent } from './features/v2-workbench/v2-workbench.component';
+import { WorkbenchComponent } from './features/workbench/workbench.component';
 
 export const routes: Routes = [
-  { path: '', component: V2WorkbenchComponent },
+  { path: '', component: WorkbenchComponent },
   { path: '**', redirectTo: '' },
 ];

@@ -1,6 +1,6 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { LedgerV2TenantService } from '../services/ledger-v2-tenant.service';
+import { TenantService } from '../services/tenant.service';
 
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -9,7 +9,7 @@ export const ledgerHeadersInterceptor: HttpInterceptorFn = (req, next) => {
     return next(req);
   }
 
-  const tenantService = inject(LedgerV2TenantService);
+  const tenantService = inject(TenantService);
   const headersToSet: Record<string, string> = {};
 
   if (!req.headers.has('X-Correlation-Id')) {

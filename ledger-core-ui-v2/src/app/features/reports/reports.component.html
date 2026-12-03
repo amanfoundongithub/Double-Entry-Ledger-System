@@ -37,7 +37,7 @@
       @if (result() !== null) { <span class="status">Ready</span> }
     </div>
     @if (loading()) {
-      <div class="report-placeholder"><span class="loading-mark"></span><strong>Preparing your report</strong><span>Querying the current tenant’s v2 ledger.</span></div>
+      <div class="report-placeholder"><span class="loading-mark"></span><strong>Preparing your report</strong><span>Querying the current tenant’s ledger.</span></div>
     } @else if (result() !== null) {
       <pre class="report-output">{{ result() | json }}</pre>
     } @else {

@@ -11,10 +11,10 @@ import {
   Period,
   PostJournalEntryRequest,
   Template,
-} from '../models/ledger-v2.models';
+} from '../models/ledger.models';
 
 @Injectable({ providedIn: 'root' })
-export class LedgerV2ApiService {
+export class LedgerApiService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = '/api/v2';
 

@@ -2,20 +2,20 @@ import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, input, OnChanges, signal, SimpleChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { InstantiateTemplateRequest, Template } from '../../core/models/ledger-v2.models';
-import { LedgerV2ApiService } from '../../core/services/ledger-v2-api.service';
+import { InstantiateTemplateRequest, Template } from '../../core/models/ledger.models';
+import { LedgerApiService } from '../../core/services/ledger-api.service';
 import { NotificationService } from '../../core/services/notification.service';
 
 @Component({
-  selector: 'app-templates-v2',
+  selector: 'app-templates',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './templates-v2.component.html',
+  templateUrl: './templates.component.html',
 })
-export class TemplatesV2Component implements OnChanges {
+export class TemplatesComponent implements OnChanges {
   readonly tenantId = input.required<string>();
 
-  private readonly api = inject(LedgerV2ApiService);
+  private readonly api = inject(LedgerApiService);
   private readonly notifications = inject(NotificationService);
 
   readonly templates = signal<Template[]>([]);

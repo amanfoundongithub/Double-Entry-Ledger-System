@@ -5,32 +5,32 @@ import {
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ledgerHeadersInterceptor } from '../interceptors/ledger-http.interceptor';
-import { LedgerV2TenantService } from './ledger-v2-tenant.service';
-import { LedgerV2ApiService } from './ledger-v2-api.service';
+import { TenantService } from './tenant.service';
+import { LedgerApiService } from './ledger-api.service';
 
-describe('LedgerV2ApiService', () => {
-  let service: LedgerV2ApiService;
+describe('LedgerApiService', () => {
+  let service: LedgerApiService;
   let http: HttpTestingController;
-  let tenantService: LedgerV2TenantService;
+  let tenantService: TenantService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([ledgerHeadersInterceptor])),
         provideHttpClientTesting(),
-        LedgerV2ApiService,
-        LedgerV2TenantService,
+        LedgerApiService,
+        TenantService,
       ],
     });
-    service = TestBed.inject(LedgerV2ApiService);
+    service = TestBed.inject(LedgerApiService);
     http = TestBed.inject(HttpTestingController);
-    tenantService = TestBed.inject(LedgerV2TenantService);
+    tenantService = TestBed.inject(TenantService);
     tenantService.setTenantId('tenant-a');
   });
 
   afterEach(() => http.verify());
 
-  it('loads accounts from v2 with the selected tenant header', () => {
+  it('loads accounts with the selected tenant header', () => {
     service.listAccounts().subscribe();
 
     const request = http.expectOne(
@@ -57,7 +57,7 @@ describe('LedgerV2ApiService', () => {
     request.flush({});
   });
 
-  it('sends period lifecycle reasons in the v2 request body', () => {
+  it('sends period lifecycle reasons in the request body', () => {
     service.closePeriod('2026-12', 'Month-end close').subscribe();
 
     const request = http.expectOne('/api/v2/periods/2026-12/close');
@@ -67,7 +67,7 @@ describe('LedgerV2ApiService', () => {
     request.flush({});
   });
 
-  it('uses the v2 template instantiate route and idempotency key', () => {
+  it('uses the template instantiate route and idempotency key', () => {
     service.instantiateTemplate('MONTH-END', { baseAmount: 125 }).subscribe();
 
     const request = http.expectOne('/api/v2/templates/MONTH-END/instantiate');

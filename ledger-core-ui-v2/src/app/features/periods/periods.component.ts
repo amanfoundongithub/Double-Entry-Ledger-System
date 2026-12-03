@@ -2,20 +2,20 @@ import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, input, OnChanges, signal, SimpleChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { CreatePeriodRequest, Period, PeriodStatus } from '../../core/models/ledger-v2.models';
-import { LedgerV2ApiService } from '../../core/services/ledger-v2-api.service';
+import { CreatePeriodRequest, Period, PeriodStatus } from '../../core/models/ledger.models';
+import { LedgerApiService } from '../../core/services/ledger-api.service';
 import { NotificationService } from '../../core/services/notification.service';
 
 @Component({
-  selector: 'app-periods-v2',
+  selector: 'app-periods',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './periods-v2.component.html',
+  templateUrl: './periods.component.html',
 })
-export class PeriodsV2Component implements OnChanges {
+export class PeriodsComponent implements OnChanges {
   readonly tenantId = input.required<string>();
 
-  private readonly api = inject(LedgerV2ApiService);
+  private readonly api = inject(LedgerApiService);
   private readonly notifications = inject(NotificationService);
 
   readonly periods = signal<Period[]>([]);

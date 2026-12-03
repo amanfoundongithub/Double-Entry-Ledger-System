@@ -1,10 +1,10 @@
 import { Injectable, signal } from '@angular/core';
 
-const TENANT_STORAGE_KEY = 'ledger-core-ui-v2.tenant-id';
+const TENANT_STORAGE_KEY = 'ledger-core-ui.tenant-id';
 const DEFAULT_TENANT_ID = 'demo';
 
 @Injectable({ providedIn: 'root' })
-export class LedgerV2TenantService {
+export class TenantService {
   private readonly tenantIdSignal = signal(this.readTenantId());
   readonly tenantId = this.tenantIdSignal.asReadonly();
 
