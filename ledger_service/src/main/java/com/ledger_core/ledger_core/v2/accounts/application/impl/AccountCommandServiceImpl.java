@@ -4,7 +4,7 @@ package com.ledger_core.ledger_core.v2.accounts.application.impl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ledger_core.ledger_core.shared.exceptions.DomainException;
+import com.ledger_core.ledger_core.v2.shared.exceptions.DomainException;
 import com.ledger_core.ledger_core.v2.accounts.api.AccountResponse;
 import com.ledger_core.ledger_core.v2.accounts.api.CreateAccountCommand;
 import com.ledger_core.ledger_core.v2.accounts.api.UpdateAccountCommand;

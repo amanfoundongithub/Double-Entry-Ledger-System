@@ -1,4 +1,4 @@
-package com.ledger_core.ledger_core.shared.sequence;
+package com.ledger_core.ledger_core.v2.shared.sequence;
 
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoOperations;

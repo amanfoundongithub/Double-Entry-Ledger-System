@@ -1,12 +1,12 @@
 package com.ledger_core.ledger_core.accounts.application;
 
-import com.ledger_core.ledger_core.shared.exceptions.DomainException;
 import com.ledger_core.ledger_core.v1.accounts.api.AccountResponse;
 import com.ledger_core.ledger_core.v1.accounts.api.CreateAccountRequest;
 import com.ledger_core.ledger_core.v1.accounts.application.AccountService;
 import com.ledger_core.ledger_core.v1.accounts.domain.Account;
 import com.ledger_core.ledger_core.v1.accounts.domain.AccountType;
 import com.ledger_core.ledger_core.v1.accounts.infrastructure.AccountRepository;
+import com.ledger_core.ledger_core.v1.shared.exceptions.DomainException;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

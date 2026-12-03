@@ -1,6 +1,6 @@
 package com.ledger_core.ledger_core.v2.periods.application;
 
-import com.ledger_core.ledger_core.shared.exceptions.DomainException;
+import com.ledger_core.ledger_core.v2.shared.exceptions.DomainException;
 import com.ledger_core.ledger_core.v2.periods.api.CreatePeriodCommand;
 import com.ledger_core.ledger_core.v2.periods.api.PeriodResponse;
 import com.ledger_core.ledger_core.v2.periods.domain.AccountingPeriod;

@@ -1,9 +1,9 @@
 package com.ledger_core.ledger_core.v1.journal.domain;
 
-import com.ledger_core.ledger_core.shared.exceptions.DomainException;
-import com.ledger_core.ledger_core.shared.money.MonetaryAmount;
+import com.ledger_core.ledger_core.v1.shared.money.MonetaryAmount;
 import com.ledger_core.ledger_core.v1.accounts.domain.AccountType;
 import com.ledger_core.ledger_core.v1.accounts.domain.CashFlowCategory;
+import com.ledger_core.ledger_core.v1.shared.exceptions.DomainException;
 
 import java.util.Objects;
 

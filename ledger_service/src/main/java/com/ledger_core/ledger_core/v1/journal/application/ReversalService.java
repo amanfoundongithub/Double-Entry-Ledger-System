@@ -1,8 +1,7 @@
 package com.ledger_core.ledger_core.v1.journal.application;
 
 import com.ledger_core.ledger_core.outbox.application.DomainEventPublisher;
-import com.ledger_core.ledger_core.shared.exceptions.DomainException;
-import com.ledger_core.ledger_core.shared.money.MonetaryAmount;
+import com.ledger_core.ledger_core.v1.shared.money.MonetaryAmount;
 import com.ledger_core.ledger_core.v1.journal.api.JournalEntryResponse;
 import com.ledger_core.ledger_core.v1.journal.domain.EntryStatus;
 import com.ledger_core.ledger_core.v1.journal.domain.JournalEntry;
@@ -10,6 +9,7 @@ import com.ledger_core.ledger_core.v1.journal.domain.JournalLine;
 import com.ledger_core.ledger_core.v1.journal.infrastructure.JournalEntryDocument;
 import com.ledger_core.ledger_core.v1.journal.infrastructure.JournalEntryRepository;
 import com.ledger_core.ledger_core.v1.periods.application.PeriodEnforcementService;
+import com.ledger_core.ledger_core.v1.shared.exceptions.DomainException;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

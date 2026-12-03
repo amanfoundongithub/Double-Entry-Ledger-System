@@ -1,9 +1,8 @@
 package com.ledger_core.ledger_core.v2.journal.application;
 
 import com.ledger_core.ledger_core.outbox.application.DomainEventPublisher;
-import com.ledger_core.ledger_core.shared.exceptions.DomainException;
-import com.ledger_core.ledger_core.shared.money.MonetaryAmount;
-import com.ledger_core.ledger_core.shared.sequence.SequenceGeneratorService;
+import com.ledger_core.ledger_core.v2.shared.money.MonetaryAmount;
+import com.ledger_core.ledger_core.v2.shared.exceptions.DomainException;
 import com.ledger_core.ledger_core.v2.accounts.domain.Account;
 import com.ledger_core.ledger_core.v2.accounts.domain.CashFlowCategory;
 import com.ledger_core.ledger_core.v2.accounts.repository.AccountRepositoryV2;
@@ -18,6 +17,7 @@ import com.ledger_core.ledger_core.v2.journal.domain.JournalLine;
 import com.ledger_core.ledger_core.v2.journal.infrastructure.JournalEntryDocument;
 import com.ledger_core.ledger_core.v2.journal.infrastructure.JournalEntryRepositoryV2;
 import com.ledger_core.ledger_core.v2.periods.application.PeriodEnforcementService;
+import com.ledger_core.ledger_core.v2.shared.sequence.SequenceGeneratorService;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

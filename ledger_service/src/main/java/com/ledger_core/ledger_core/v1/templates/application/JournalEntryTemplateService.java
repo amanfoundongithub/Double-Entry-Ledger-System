@@ -1,6 +1,5 @@
 package com.ledger_core.ledger_core.v1.templates.application;
 
-import com.ledger_core.ledger_core.shared.exceptions.DomainException;
 import com.ledger_core.ledger_core.v1.templates.api.CreateTemplateRequest;
 import com.ledger_core.ledger_core.v1.templates.api.TemplateResponse;
 import com.ledger_core.ledger_core.v1.templates.domain.JournalEntryTemplate;
@@ -12,6 +11,7 @@ import com.ledger_core.ledger_core.v1.templates.infrastructure.JournalEntryTempl
 import com.ledger_core.ledger_core.v1.templates.infrastructure.JournalEntryTemplateRepository;
 import com.ledger_core.ledger_core.v1.accounts.domain.NormalSide;
 import com.ledger_core.ledger_core.v1.accounts.infrastructure.AccountRepository;
+import com.ledger_core.ledger_core.v1.shared.exceptions.DomainException;
 
 import java.time.Instant;
 import java.time.LocalDate;

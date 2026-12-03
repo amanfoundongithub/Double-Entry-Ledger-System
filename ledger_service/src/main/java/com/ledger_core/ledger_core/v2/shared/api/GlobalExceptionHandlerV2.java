@@ -1,9 +1,10 @@
-package com.ledger_core.ledger_core.shared.api;
+package com.ledger_core.ledger_core.v2.shared.api;
 
 import com.ledger_core.ledger_core.shared.audit.CorrelationContext;
-import com.ledger_core.ledger_core.shared.exceptions.DomainException;
-import com.ledger_core.ledger_core.shared.exceptions.ImbalancedEntryException;
-import com.ledger_core.ledger_core.shared.exceptions.PeriodClosedException;
+import com.ledger_core.ledger_core.v2.shared.exceptions.DomainException;
+import com.ledger_core.ledger_core.v2.shared.exceptions.ImbalancedEntryException;
+import com.ledger_core.ledger_core.v2.shared.exceptions.PeriodClosedException;
+
 import org.slf4j.MDC;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
@@ -15,8 +16,19 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.time.Instant;
 import java.util.stream.Collectors;
 
-@RestControllerAdvice
-public class GlobalExceptionHandler {
+/**
+ *
+ * Exception responses for v2 controllers.
+ * 
+ * @author amanfoundongithub
+ * @version 2.1.4
+ * 
+ */
+@RestControllerAdvice(
+        basePackages = "com.ledger_core.ledger_core.v2",
+        name = "RestControllerAdvisorV2"
+)
+public class GlobalExceptionHandlerV2 {
 
     @ExceptionHandler(ImbalancedEntryException.class)
     public ProblemDetail handleImbalancedEntry(ImbalancedEntryException ex) {
