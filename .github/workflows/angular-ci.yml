@@ -12,13 +12,18 @@ on:
 permissions:
   contents: read
 
-defaults:
-  run:
-    working-directory: ledger-core-ui
-
 jobs:
   test-and-build:
+    name: ${{ matrix.app }} checks
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: ledger-core-ui
+            directory: ledger-core-ui
+          - app: ledger-core-ui-v2
+            directory: ledger-core-ui-v2
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -28,16 +33,20 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: ledger-core-ui/package-lock.json
+          cache-dependency-path: ${{ matrix.directory }}/package-lock.json
 
       - name: Install dependencies
+        working-directory: ${{ matrix.directory }}
         run: npm ci
 
       - name: Lint TypeScript and templates
+        working-directory: ${{ matrix.directory }}
         run: npm run lint
 
       - name: Run unit tests
+        working-directory: ${{ matrix.directory }}
         run: npm test -- --watch=false
 
       - name: Build production bundle
+        working-directory: ${{ matrix.directory }}
         run: npm run build

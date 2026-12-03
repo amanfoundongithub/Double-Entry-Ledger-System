@@ -1,0 +1,65 @@
+<section class="feature-grid">
+  <article class="card">
+    <div class="card-heading">
+      <div>
+        <p class="eyebrow">ACCOUNT DIRECTORY</p>
+        <h3>Accounts <span class="count">{{ accounts().length }}</span></h3>
+      </div>
+      <button class="button button-secondary button-small" type="button" (click)="loadAccounts()" [disabled]="loading()">Refresh</button>
+    </div>
+    @if (loading()) {
+      <p class="empty-state">Loading accounts…</p>
+    } @else if (accounts().length === 0) {
+      <div class="empty-state"><strong>No accounts yet</strong><span>Create your first account to start building the ledger.</span></div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Code</th><th>Account</th><th>Classification</th><th>Currency</th><th>Status</th></tr></thead>
+          <tbody>
+            @for (account of accounts(); track account.id) {
+              <tr>
+                <td class="mono">{{ account.code }}</td>
+                <td><strong>{{ account.name }}</strong>@if (account.parentId) { <small>Child account</small> }</td>
+                <td><span class="type-tag">{{ account.type }}</span><small>{{ account.normalSide }} normal</small></td>
+                <td>{{ account.currency }}</td>
+                <td><span class="status" [class.status-muted]="!account.active">{{ account.active ? 'Active' : 'Inactive' }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </article>
+
+  <article class="card form-card">
+    <div class="card-heading">
+      <div><p class="eyebrow">NEW RESOURCE</p><h3>Create account</h3></div>
+    </div>
+    <form class="form-grid" (ngSubmit)="createAccount()">
+      <label>Account code<input name="accountCode" [(ngModel)]="draft.code" required maxlength="32" placeholder="1010" /></label>
+      <label>Account name<input name="accountName" [(ngModel)]="draft.name" required maxlength="120" placeholder="Operating cash" /></label>
+      <label>Account type
+        <select name="accountType" [(ngModel)]="draft.type">
+          @for (type of accountTypes; track type) { <option [value]="type">{{ type }}</option> }
+        </select>
+      </label>
+      <label>Normal side
+        <select name="normalSide" [(ngModel)]="draft.normalSide">
+          @for (side of normalSides; track side) { <option [value]="side">{{ side }}</option> }
+        </select>
+      </label>
+      <label>Cash-flow category
+        <select name="cashFlowCategory" [(ngModel)]="draft.cashFlowCategory">
+          @for (category of cashFlowCategories; track category) { <option [value]="category">{{ category }}</option> }
+        </select>
+      </label>
+      <label>Currency<input name="currency" [(ngModel)]="draft.currency" required maxlength="3" /></label>
+      <label class="span-two">Description<textarea name="accountDescription" [(ngModel)]="draft.description" rows="2" maxlength="500"></textarea></label>
+      <label class="span-two">Audit reason<input name="accountReason" [(ngModel)]="draft.reason" required maxlength="255" /></label>
+      <label class="check-label"><input type="checkbox" name="cashEquivalent" [(ngModel)]="draft.cashEquivalent" /> Cash equivalent</label>
+      <label class="check-label"><input type="checkbox" name="contra" [(ngModel)]="draft.contra" /> Contra account</label>
+      <label class="check-label span-two"><input type="checkbox" name="allowDirectPosting" [(ngModel)]="draft.allowDirectPosting" /> Allow direct posting</label>
+      <button class="button button-primary span-two" type="submit" [disabled]="saving()">{{ saving() ? 'Creating…' : 'Create account' }}</button>
+    </form>
+  </article>
+</section>

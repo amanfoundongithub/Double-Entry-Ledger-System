@@ -25,6 +25,9 @@ jobs:
           - image: ledger-core-ui
             context: ./ledger-core-ui
             file: ./ledger-core-ui/Dockerfile
+          - image: ledger-core-ui-v2
+            context: ./ledger-core-ui-v2
+            file: ./ledger-core-ui-v2/Dockerfile
           - image: ledger-service
             context: ./ledger_service
             file: ./ledger_service/Dockerfile
@@ -34,16 +37,16 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Node.js
-        if: matrix.image == 'ledger-core-ui'
+        if: matrix.image == 'ledger-core-ui' || matrix.image == 'ledger-core-ui-v2'
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: ledger-core-ui/package-lock.json
+          cache-dependency-path: ${{ matrix.context }}/package-lock.json
 
       - name: Lint and test Angular app
-        if: matrix.image == 'ledger-core-ui'
-        working-directory: ledger-core-ui
+        if: matrix.image == 'ledger-core-ui' || matrix.image == 'ledger-core-ui-v2'
+        working-directory: ${{ matrix.context }}
         run: |
           npm ci
           npm run lint

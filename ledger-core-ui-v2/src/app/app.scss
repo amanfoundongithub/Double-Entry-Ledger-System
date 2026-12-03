@@ -1,0 +1,153 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  color: #172a3a;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.shell {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 30% -20%, rgb(212 241 232 / 45%), transparent 48rem),
+    #f5f7f8;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.75rem;
+  padding: 0.6rem clamp(1rem, 3vw, 2.5rem);
+  border-bottom: 1px solid #e6eceb;
+  background: rgb(255 255 255 / 90%);
+  box-shadow: 0 2px 10px rgb(22 42 58 / 3%);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+
+  .brand-mark {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border-radius: 0.55rem;
+    background: #d7eee7;
+    color: #176b58;
+    font-size: 0.75rem;
+    font-weight: 850;
+  }
+
+  h1 {
+    margin: 0;
+    color: #1d3343;
+    font-size: 0.92rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+  }
+
+  .env-tag {
+    display: block;
+    margin-top: 0.08rem;
+    color: #768894;
+    font-size: 0.67rem;
+  }
+}
+
+.version-tag {
+  padding: 0.3rem 0.55rem;
+  border: 1px solid #cfe7de;
+  border-radius: 999px;
+  background: #eff8f4;
+  color: #176b58;
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+}
+
+.content {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 1.15rem clamp(0.75rem, 2vw, 2rem) 2rem;
+  box-sizing: border-box;
+}
+
+.toast-stack {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 50;
+  display: flex;
+  max-width: min(420px, calc(100vw - 2.5rem));
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.8rem 0.95rem;
+  border: 1px solid #e3e9e9;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgb(22 42 58 / 14%);
+
+  &.toast-success {
+    border-color: #b7dfcb;
+    background: #f0faf4;
+    color: #14532d;
+  }
+
+  &.toast-error {
+    border-color: #f4c8c8;
+    background: #fff4f3;
+    color: #842a25;
+  }
+
+  &.toast-info {
+    border-color: #bfdeea;
+    background: #f2faff;
+    color: #164b65;
+  }
+
+  .toast-title {
+    margin: 0 0 0.2rem;
+    font-size: 0.82rem;
+    font-weight: 750;
+  }
+
+  .toast-detail {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.4;
+  }
+
+  .toast-corr {
+    margin: 0.3rem 0 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.69rem;
+  }
+
+  .toast-close {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font-size: 1.1rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    min-height: 3.25rem;
+  }
+
+  .content {
+    padding: 0.75rem 0.65rem 1.5rem;
+  }
+}

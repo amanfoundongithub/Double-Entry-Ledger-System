@@ -52,6 +52,7 @@ The UI routes API requests through its development proxy or the production nginx
 │   ├── src/app/features/  # Accounts, ledger, journal, periods, statements, templates
 │   ├── nginx/             # Production API proxy template
 │   └── Dockerfile
+├── ledger-core-ui-v2/     # Separate Angular UI for the tenant-scoped API
 └── ledger_service/
     ├── src/main/java/com/ledger_core/ledger_core/
     │   ├── shared/         # Cross-version infrastructure and domain support
@@ -122,6 +123,16 @@ npm start
 
 The Angular dev server proxies `/api` to `http://localhost:5555`.
 
+### Separate UI for the tenant-scoped API
+
+```bash
+cd ledger-core-ui-v2
+npm ci
+npm start
+```
+
+This UI runs at `http://localhost:4210` and proxies `/api` to the same backend.
+
 ## Run with Docker Compose
 
 Build and start MongoDB, the backend, and the UI:
@@ -131,6 +142,7 @@ docker compose up --build
 ```
 
 - UI: `http://localhost:8080`
+- Separate UI: `http://localhost:8081`
 - Backend: `http://localhost:5555`
 - MongoDB data is stored in the `mongo-data` volume and its port is bound to localhost.
 
@@ -170,6 +182,14 @@ npm test -- --watch=false
 npm run build
 ```
 
+Separate frontend:
+
+```bash
+cd ledger-core-ui-v2
+npm ci
+npm run check
+```
+
 Backend:
 
 ```bash
@@ -194,6 +214,7 @@ The CI workflows run these checks on pushes and pull requests targeting `main`, 
 Published images:
 
 - `ghcr.io/<owner>/ledger-core-ui`
+- `ghcr.io/<owner>/ledger-core-ui-v2`
 - `ghcr.io/<owner>/ledger-service`
 
 The service image runs as an unprivileged user and requires `MONGODB_URI` and `MONGODB_AUTO_INDEX_CREATION`. The UI image serves the Angular build with nginx and proxies `/api/` to `http://ledger-service:5555` by default. Override the upstream with `API_UPSTREAM`.
@@ -210,6 +231,9 @@ docker run -d --name ledger-service --network ledger -p 5555:5555 \
 
 docker run -d --name ledger-ui --network ledger -p 8080:8080 \
   ghcr.io/<owner>/ledger-core-ui:latest
+
+docker run -d --name ledger-ui-v2 --network ledger -p 8081:8080 \
+  ghcr.io/<owner>/ledger-core-ui-v2:latest
 ```
 
-Open `http://localhost:8080`.
+Open `http://localhost:8080` for the existing UI or `http://localhost:8081` for the separate UI.

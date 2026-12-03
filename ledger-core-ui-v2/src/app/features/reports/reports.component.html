@@ -1,0 +1,47 @@
+<section class="report-layout">
+  <article class="card">
+    <div class="card-heading"><div><p class="eyebrow">REPORT BUILDER</p><h3>Choose a report</h3></div></div>
+    <form class="form-grid" (ngSubmit)="runReport()">
+      <label class="span-two">Report
+        <select name="reportType" [(ngModel)]="reportType">
+          @for (report of reportTypes; track report.id) { <option [value]="report.id">{{ report.label }}</option> }
+        </select>
+      </label>
+      <p class="form-note span-two">{{ selectedReportDescription() }}</p>
+      @if (reportType === 'trial-balance' || reportType === 'balance-sheet') {
+        <label class="span-two">As of date<input type="date" name="asOfDate" [(ngModel)]="asOfDate" required /></label>
+      } @else {
+        <label>Start date<input type="date" name="startDate" [(ngModel)]="startDate" required /></label>
+        <label>End date<input type="date" name="endDate" [(ngModel)]="endDate" required /></label>
+      }
+      @if (reportType === 'account-ledger') {
+        <label class="span-two">Account
+          <select name="accountId" [(ngModel)]="accountId" required>
+            <option value="">Select an account</option>
+            @for (account of accounts(); track account.id) {
+              <option [value]="account.id">{{ account.code }} · {{ account.name }}</option>
+            }
+          </select>
+        </label>
+      }
+      @if (reportType !== 'account-ledger') {
+        <label class="span-two">Currency<input name="currency" [(ngModel)]="currency" required maxlength="3" /></label>
+      }
+      <button class="button button-primary span-two" type="submit" [disabled]="loading()">{{ loading() ? 'Building report…' : 'Generate report' }}</button>
+    </form>
+  </article>
+
+  <article class="card report-result-card">
+    <div class="card-heading">
+      <div><p class="eyebrow">RESULT</p><h3>{{ selectedReportLabel() }}</h3></div>
+      @if (result() !== null) { <span class="status">Ready</span> }
+    </div>
+    @if (loading()) {
+      <div class="report-placeholder"><span class="loading-mark"></span><strong>Preparing your report</strong><span>Querying the current tenant’s ledger.</span></div>
+    } @else if (result() !== null) {
+      <pre class="report-output">{{ result() | json }}</pre>
+    } @else {
+      <div class="report-placeholder"><strong>Your report will appear here</strong><span>Choose a report and date range, then generate the results.</span></div>
+    }
+  </article>
+</section>

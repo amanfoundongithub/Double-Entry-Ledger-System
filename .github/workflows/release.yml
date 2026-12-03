@@ -108,7 +108,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: ledger-core-ui/package-lock.json
+          cache-dependency-path: |
+            ledger-core-ui/package-lock.json
+            ledger-core-ui-v2/package-lock.json
 
       - name: Install frontend dependencies
         working-directory: ledger-core-ui
@@ -125,6 +127,14 @@ jobs:
       - name: Build frontend
         working-directory: ledger-core-ui
         run: npm run build
+
+      - name: Install separate frontend dependencies
+        working-directory: ledger-core-ui-v2
+        run: npm ci
+
+      - name: Verify separate frontend
+        working-directory: ledger-core-ui-v2
+        run: npm run check
 
   publish:
     name: Publish release
@@ -189,3 +199,13 @@ jobs:
           tags: |
             ghcr.io/${{ needs.verify.outputs.image_owner }}/ledger-core-ui:${{ needs.verify.outputs.tag }}
             ghcr.io/${{ needs.verify.outputs.image_owner }}/ledger-core-ui:${{ needs.verify.outputs.version }}
+
+      - name: Build and publish separate frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./ledger-core-ui-v2
+          file: ./ledger-core-ui-v2/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ needs.verify.outputs.image_owner }}/ledger-core-ui-v2:${{ needs.verify.outputs.tag }}
+            ghcr.io/${{ needs.verify.outputs.image_owner }}/ledger-core-ui-v2:${{ needs.verify.outputs.version }}

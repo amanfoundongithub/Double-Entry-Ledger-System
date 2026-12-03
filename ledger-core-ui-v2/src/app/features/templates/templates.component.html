@@ -1,0 +1,51 @@
+<section class="template-layout">
+  <article class="card">
+    <div class="card-heading">
+      <div><p class="eyebrow">AVAILABLE TEMPLATES</p><h3>Template library</h3></div>
+      <div class="record-tools">
+        <span class="count">{{ templates().length }}</span>
+        <button class="button button-secondary button-small" type="button" (click)="loadTemplates()" [disabled]="loading()">Refresh</button>
+      </div>
+    </div>
+    @if (loading()) {
+      <p class="empty-state">Loading templates…</p>
+    } @else if (templates().length === 0) {
+      <div class="empty-state"><strong>No templates available</strong><span>Create templates through the API to make them available here.</span></div>
+    } @else {
+      <div class="template-list">
+        @for (template of templates(); track template.id) {
+          <article class="template-card">
+            <div class="record-top">
+              <div><span class="type-tag">{{ template.category }}</span><strong class="template-code mono">{{ template.code }}</strong></div>
+              <span class="status" [class.status-muted]="!template.active">{{ template.active ? 'Active' : 'Inactive' }}</span>
+            </div>
+            <h4>{{ template.name }}</h4>
+            <p>{{ template.description || template.defaultDescription }}</p>
+            <div class="template-meta">
+              <span>{{ template.currency }}</span><span>{{ template.lines.length }} lines</span>
+              @if (template.schedule?.nextRunDate) { <span>Next due {{ template.schedule?.nextRunDate }}</span> }
+            </div>
+            @if (template.active) {
+              <button class="button button-primary button-small" type="button" [disabled]="postingCode() !== null" (click)="instantiate(template)">
+                {{ postingCode() === template.code ? 'Posting…' : 'Instantiate and post' }}
+              </button>
+            }
+          </article>
+        }
+      </div>
+    }
+  </article>
+
+  <article class="card form-card template-options">
+    <div class="card-heading"><div><p class="eyebrow">POSTING OPTIONS</p><h3>Instantiation details</h3></div></div>
+    <p class="form-note">The same details apply to the next template you post. Each request gets a fresh idempotency key.</p>
+    <div class="form-grid">
+      <label>Base amount <span class="muted">Required for percentage allocations</span><input type="number" name="baseAmount" [(ngModel)]="baseAmount" min="0.01" step="0.01" placeholder="0.00" /></label>
+      <label>Posting date<input type="date" name="postingDate" [(ngModel)]="postingDate" /></label>
+      <label>Reference<input name="reference" [(ngModel)]="reference" maxlength="64" placeholder="Optional" /></label>
+      <label>Period code<input name="periodId" [(ngModel)]="periodId" maxlength="32" placeholder="YYYY-MM" /></label>
+      <label class="span-two">Description override<input name="descriptionOverride" [(ngModel)]="descriptionOverride" maxlength="500" placeholder="Use the template description by default" /></label>
+    </div>
+    <div class="notice-box"><strong>Posts immediately</strong><span>Instantiating a template creates a journal entry. Confirm the selected period and posting date before continuing.</span></div>
+  </article>
+</section>
