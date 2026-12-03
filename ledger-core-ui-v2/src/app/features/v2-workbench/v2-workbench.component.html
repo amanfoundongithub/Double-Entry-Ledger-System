@@ -1,0 +1,358 @@
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">LEDGER SERVICE</p>
+    <h2>Version 2 workspace</h2>
+    <p>Manage tenant-scoped accounts, journal entries, periods, reports, and templates.</p>
+  </div>
+  <button class="button button-secondary" type="button" (click)="refresh()">Refresh</button>
+</section>
+
+<section class="tenant-bar" aria-label="Tenant configuration">
+  <label for="tenant-id">Tenant ID</label>
+  <input
+    id="tenant-id"
+    name="tenantId"
+    [(ngModel)]="tenantIdInput"
+    (keyup.enter)="applyTenant()"
+    autocomplete="off"
+  />
+  <button class="button button-primary" type="button" (click)="applyTenant()">Use tenant</button>
+  <span>Requests use <code>X-Tenant-ID</code>. Current tenant: <strong>{{ tenantIdInput || 'not set' }}</strong></span>
+</section>
+
+<nav class="section-tabs" aria-label="V2 workspace sections">
+  @for (section of sections; track section.id) {
+    <button
+      type="button"
+      [class.active]="activeSection() === section.id"
+      [attr.aria-current]="activeSection() === section.id ? 'page' : null"
+      (click)="selectSection(section.id)"
+    >
+      {{ section.label }}
+    </button>
+  }
+</nav>
+
+@if (activeSection() === 'accounts') {
+  <section class="work-grid">
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">CHART OF ACCOUNTS</p>
+          <h3>V2 accounts</h3>
+        </div>
+        <button class="button button-secondary" type="button" (click)="refresh()">Reload</button>
+      </div>
+      @if (loadingAccounts()) {
+        <p class="empty-state">Loading accounts...</p>
+      } @else if (accounts().length === 0) {
+        <p class="empty-state">No accounts for this tenant yet. Create one to start posting.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Code</th><th>Name</th><th>Type</th><th>Normal side</th><th>Currency</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              @for (account of accounts(); track account.id) {
+                <tr>
+                  <td class="mono">{{ account.code }}</td>
+                  <td>{{ account.name }}</td>
+                  <td>{{ account.type }}</td>
+                  <td>{{ account.normalSide }}</td>
+                  <td>{{ account.currency }}</td>
+                  <td><span class="status" [class.status-muted]="!account.active">{{ account.active ? 'Active' : 'Inactive' }}</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </article>
+
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">NEW RESOURCE</p>
+          <h3>Create account</h3>
+        </div>
+      </div>
+      <form class="form-grid" (ngSubmit)="createAccount()">
+        <label>Account code<input name="accountCode" [(ngModel)]="accountDraft.code" required maxlength="32" /></label>
+        <label>Account name<input name="accountName" [(ngModel)]="accountDraft.name" required maxlength="120" /></label>
+        <label>Account type
+          <select name="accountType" [(ngModel)]="accountDraft.type">
+            @for (type of accountTypes; track type) { <option [value]="type">{{ type }}</option> }
+          </select>
+        </label>
+        <label>Normal side
+          <select name="normalSide" [(ngModel)]="accountDraft.normalSide">
+            @for (side of normalSides; track side) { <option [value]="side">{{ side }}</option> }
+          </select>
+        </label>
+        <label>Cash-flow category
+          <select name="cashFlowCategory" [(ngModel)]="accountDraft.cashFlowCategory">
+            @for (category of cashFlowCategories; track category) { <option [value]="category">{{ category }}</option> }
+          </select>
+        </label>
+        <label>Currency<input name="currency" [(ngModel)]="accountDraft.currency" required maxlength="3" /></label>
+        <label class="span-two">Description<textarea name="accountDescription" [(ngModel)]="accountDraft.description" rows="2" maxlength="500"></textarea></label>
+        <label class="span-two">Audit reason<input name="accountReason" [(ngModel)]="accountDraft.reason" required maxlength="255" /></label>
+        <label class="check-label"><input type="checkbox" name="cashEquivalent" [(ngModel)]="accountDraft.cashEquivalent" /> Cash equivalent</label>
+        <label class="check-label"><input type="checkbox" name="contra" [(ngModel)]="accountDraft.contra" /> Contra account</label>
+        <label class="check-label span-two"><input type="checkbox" name="allowDirectPosting" [(ngModel)]="accountDraft.allowDirectPosting" /> Allow direct posting</label>
+        <button class="button button-primary span-two" type="submit" [disabled]="busy()">Create account</button>
+      </form>
+    </article>
+  </section>
+}
+
+@if (activeSection() === 'journal') {
+  <section class="work-grid">
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">GENERAL JOURNAL</p>
+          <h3>Post an entry</h3>
+        </div>
+        <span class="total-chip" [class.total-balanced]="journalTotal('debitAmount') === journalTotal('creditAmount') && journalTotal('debitAmount') > 0">
+          Debits {{ journalTotal('debitAmount') | number:'1.2-2' }} · Credits {{ journalTotal('creditAmount') | number:'1.2-2' }}
+        </span>
+      </div>
+      <form class="form-grid" (ngSubmit)="postJournalEntry()">
+        <label class="span-two">Description<input name="journalDescription" [(ngModel)]="journalDescription" required maxlength="500" /></label>
+        <label>Reference<input name="journalReference" [(ngModel)]="journalReference" maxlength="64" /></label>
+        <label>Entry type
+          <select name="entryType" [(ngModel)]="journalEntryType">
+            @for (type of entryTypes; track type) { <option [value]="type">{{ type }}</option> }
+          </select>
+        </label>
+        <label>Posting date<input type="date" name="postingDate" [(ngModel)]="journalPostingDate" required /></label>
+        <label>Accounting period
+          <select name="journalPeriod" [(ngModel)]="journalPeriodId">
+            <option value="">Resolve from posting date</option>
+            @for (period of periods(); track period.id) {
+              <option [value]="period.periodCode">{{ period.periodCode }} · {{ period.status }}</option>
+            }
+          </select>
+        </label>
+        <label>Currency<input name="journalCurrency" [(ngModel)]="journalCurrency" required maxlength="3" /></label>
+
+        <div class="span-two line-editor">
+          <div class="line-header"><span>Account</span><span>Debit</span><span>Credit</span><span>Memo</span><span></span></div>
+          @for (line of journalLines; track $index; let i = $index) {
+            <div class="line-row">
+              <select [(ngModel)]="line.accountId" [name]="'lineAccount' + i" aria-label="Account">
+                <option value="">Select account</option>
+                @for (account of accounts(); track account.id) {
+                  <option [value]="account.id" [disabled]="!account.active">{{ account.code }} · {{ account.name }}</option>
+                }
+              </select>
+              <input type="number" min="0" step="0.0001" [(ngModel)]="line.debitAmount" [name]="'lineDebit' + i" aria-label="Debit amount" />
+              <input type="number" min="0" step="0.0001" [(ngModel)]="line.creditAmount" [name]="'lineCredit' + i" aria-label="Credit amount" />
+              <input [(ngModel)]="line.memo" [name]="'lineMemo' + i" aria-label="Line memo" maxlength="255" />
+              <button class="icon-button" type="button" [disabled]="journalLines.length <= 2" (click)="removeJournalLine(i)" [attr.aria-label]="'Remove line ' + (i + 1)">×</button>
+            </div>
+          }
+          <button class="button button-secondary" type="button" (click)="addJournalLine()">Add line</button>
+        </div>
+        <button class="button button-primary span-two" type="submit" [disabled]="busy()">Post journal entry</button>
+      </form>
+    </article>
+
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">LATEST ACTIVITY</p>
+          <h3>Journal entries</h3>
+        </div>
+        <button class="button button-secondary" type="button" (click)="refresh()">Reload</button>
+      </div>
+      <label class="reason-field">Reversal audit reason<input name="reverseReason" [(ngModel)]="reverseReason" maxlength="255" /></label>
+      <label class="reason-field">Reversal period (optional)<input name="reversePeriodId" [(ngModel)]="reversePeriodId" placeholder="YYYY-MM" /></label>
+      @if (loadingJournal()) {
+        <p class="empty-state">Loading journal entries...</p>
+      } @else if (journalEntries().length === 0) {
+        <p class="empty-state">No journal entries found for this tenant.</p>
+      } @else {
+        <div class="entry-list">
+          @for (entry of journalEntries(); track entry.id) {
+            <article class="entry-card">
+              <div class="entry-card-heading">
+                <strong class="mono">{{ entry.entryNumber }}</strong>
+                <span class="status" [class.status-muted]="entry.status !== 'POSTED'">{{ entry.status }}</span>
+              </div>
+              <p>{{ entry.description }}</p>
+              <div class="entry-meta">
+                <span>{{ entry.postingDate | date:'mediumDate':'UTC' }}</span>
+                <span>{{ entry.periodId }}</span>
+                <span>{{ entry.currency }} {{ entry.totalAmount | number:'1.2-2' }}</span>
+              </div>
+              @if (entry.status === 'POSTED') {
+                <button class="button button-danger" type="button" [disabled]="busy()" (click)="reverseEntry(entry)">Reverse entry</button>
+              }
+            </article>
+          }
+        </div>
+      }
+    </article>
+  </section>
+}
+
+@if (activeSection() === 'periods') {
+  <section class="work-grid">
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">ACCOUNTING CALENDAR</p>
+          <h3>Periods</h3>
+        </div>
+        <button class="button button-secondary" type="button" (click)="refresh()">Reload</button>
+      </div>
+      <label class="reason-field">Audit reason for lifecycle changes<input name="periodReason" [(ngModel)]="periodReason" maxlength="255" placeholder="Required for adjust, close, and reopen" /></label>
+      @if (loadingPeriods()) {
+        <p class="empty-state">Loading periods...</p>
+      } @else if (periods().length === 0) {
+        <p class="empty-state">No accounting periods found for this tenant.</p>
+      } @else {
+        <div class="period-list">
+          @for (period of periods(); track period.id) {
+            <article class="period-card">
+              <div class="entry-card-heading">
+                <div><strong>{{ period.periodCode }}</strong><span class="period-name">{{ period.name }}</span></div>
+                <span class="status">{{ periodStatusLabel(period.status) }}</span>
+              </div>
+              <p>{{ period.startDate | date:'mediumDate':'UTC' }} – {{ period.endDate | date:'mediumDate':'UTC' }} <span class="muted">(end exclusive)</span></p>
+              <div class="action-row">
+                @if (period.status === 'OPEN') {
+                  <button class="button button-secondary" type="button" [disabled]="busy()" (click)="runPeriodAction(period, 'adjust')">Start adjustments</button>
+                  <button class="button button-primary" type="button" [disabled]="busy()" (click)="runPeriodAction(period, 'close')">Close</button>
+                } @else if (period.status === 'ADJUSTING') {
+                  <button class="button button-primary" type="button" [disabled]="busy()" (click)="runPeriodAction(period, 'close')">Close</button>
+                } @else if (period.status === 'CLOSED') {
+                  <button class="button button-secondary" type="button" [disabled]="busy()" (click)="runPeriodAction(period, 'reopen')">Reopen</button>
+                  <button class="button button-danger" type="button" [disabled]="busy()" (click)="runPeriodAction(period, 'lock')">Lock</button>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </article>
+
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">NEW RESOURCE</p>
+          <h3>Create period</h3>
+        </div>
+      </div>
+      <form class="form-grid" (ngSubmit)="createPeriod()">
+        <label>Period code<input name="periodCode" [(ngModel)]="periodCode" required maxlength="32" placeholder="2026-12" /></label>
+        <label>Period name<input name="periodName" [(ngModel)]="periodName" required maxlength="100" placeholder="December 2026" /></label>
+        <label>Fiscal year<input type="number" name="periodYear" [(ngModel)]="periodYear" min="1970" max="2100" required /></label>
+        <label>Period number<input type="number" name="periodNumber" [(ngModel)]="periodNumber" min="1" max="13" required /></label>
+        <label>Start date<input type="date" name="periodStartDate" [(ngModel)]="periodStartDate" required /></label>
+        <label>Last date (inclusive)<input type="date" name="periodLastDate" [(ngModel)]="periodLastDate" required /></label>
+        <p class="form-hint span-two">The UI sends the next midnight as the backend's exclusive period end.</p>
+        <button class="button button-primary span-two" type="submit" [disabled]="busy()">Create period</button>
+      </form>
+    </article>
+  </section>
+}
+
+@if (activeSection() === 'reports') {
+  <section class="panel">
+    <div class="panel-heading">
+      <div>
+        <p class="eyebrow">FINANCIAL REPORTING</p>
+        <h3>V2 reports</h3>
+      </div>
+    </div>
+    <form class="report-form" (ngSubmit)="runReport()">
+      <label>Report
+        <select name="reportType" [(ngModel)]="reportType">
+          @for (report of reportTypes; track report.id) { <option [value]="report.id">{{ report.label }}</option> }
+        </select>
+      </label>
+      @if (reportType === 'trial-balance' || reportType === 'balance-sheet') {
+        <label>As of date<input type="date" name="reportAsOfDate" [(ngModel)]="reportAsOfDate" /></label>
+      } @else {
+        <label>Start date<input type="date" name="reportStartDate" [(ngModel)]="reportStartDate" /></label>
+        <label>End date<input type="date" name="reportEndDate" [(ngModel)]="reportEndDate" /></label>
+      }
+      @if (reportType === 'account-ledger') {
+        <label>Account
+          <select name="reportAccountId" [(ngModel)]="reportAccountId">
+            <option value="">Select account</option>
+            @for (account of accounts(); track account.id) {
+              <option [value]="account.id">{{ account.code }} · {{ account.name }}</option>
+            }
+          </select>
+        </label>
+      }
+      <label>Currency<input name="reportCurrency" [(ngModel)]="reportCurrency" maxlength="3" /></label>
+      <button class="button button-primary" type="submit" [disabled]="loadingReport()">
+        {{ loadingReport() ? 'Loading...' : 'Run report' }}
+      </button>
+    </form>
+    @if (reportResult() !== null) {
+      <pre class="report-output">{{ reportResult() | json }}</pre>
+    } @else {
+      <p class="empty-state">Choose a report and run it to view tenant-scoped results.</p>
+    }
+  </section>
+}
+
+@if (activeSection() === 'templates') {
+  <section class="work-grid">
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">JOURNAL TEMPLATES</p>
+          <h3>Available templates</h3>
+        </div>
+        <button class="button button-secondary" type="button" (click)="refresh()">Reload</button>
+      </div>
+      @if (loadingTemplates()) {
+        <p class="empty-state">Loading templates...</p>
+      } @else if (templates().length === 0) {
+        <p class="empty-state">No active templates found for this tenant.</p>
+      } @else {
+        <div class="template-list">
+          @for (template of templates(); track template.id) {
+            <article class="template-card">
+              <div class="entry-card-heading">
+                <div><strong>{{ template.name }}</strong><span class="period-name mono">{{ template.code }}</span></div>
+                <span class="status">{{ template.category }}</span>
+              </div>
+              <p>{{ template.description || template.defaultDescription }}</p>
+              <div class="template-meta">
+                <span>{{ template.currency }}</span>
+                <span>{{ template.lines.length }} lines</span>
+                @if (template.schedule?.nextRunDate) { <span>Next run {{ template.schedule?.nextRunDate }}</span> }
+              </div>
+              <button class="button button-primary" type="button" [disabled]="busy()" (click)="instantiateTemplate(template)">Instantiate and post</button>
+            </article>
+          }
+        </div>
+      }
+    </article>
+
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">POSTING OPTIONS</p>
+          <h3>Instantiation details</h3>
+        </div>
+      </div>
+      <div class="form-grid">
+        <label>Base amount <span class="muted">(needed for percentage allocations)</span><input type="number" name="templateBaseAmount" [(ngModel)]="templateBaseAmount" min="0.01" step="0.01" /></label>
+        <label>Reference<input name="templateReference" [(ngModel)]="templateReference" maxlength="64" /></label>
+        <label class="span-two">Description override<input name="templateDescription" [(ngModel)]="templateDescription" maxlength="500" /></label>
+        <label class="span-two">Period code<input name="templatePeriod" [(ngModel)]="templatePeriodId" placeholder="YYYY-MM (optional)" /></label>
+      </div>
+      <p class="form-hint">Instantiation posts a journal entry immediately. Each request gets a unique idempotency key.</p>
+    </article>
+  </section>
+}
