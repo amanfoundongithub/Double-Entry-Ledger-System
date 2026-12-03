@@ -1,0 +1,54 @@
+<section class="feature-grid">
+  <article class="card">
+    <div class="card-heading">
+      <div><p class="eyebrow">FISCAL CALENDAR</p><h3>Accounting periods</h3></div>
+      <div class="record-tools">
+        <span class="count">{{ periods().length }}</span>
+        <button class="button button-secondary button-small" type="button" (click)="loadPeriods()" [disabled]="loading()">Refresh</button>
+      </div>
+    </div>
+    <label class="stacked-field">Audit reason for lifecycle changes<input name="auditReason" [(ngModel)]="auditReason" maxlength="255" placeholder="Required for adjustments, close, and reopen" /></label>
+    @if (loading()) {
+      <p class="empty-state">Loading periods…</p>
+    } @else if (periods().length === 0) {
+      <div class="empty-state"><strong>No periods configured</strong><span>Create an accounting period to enable period-aware posting.</span></div>
+    } @else {
+      <div class="record-list">
+        @for (period of periods(); track period.id) {
+          <article class="record-card">
+            <div class="record-top">
+              <div><strong>{{ period.periodCode }}</strong><span class="record-subtitle">{{ period.name }} · FY{{ period.fiscalYear }}</span></div>
+              <span class="status" [class.status-muted]="period.status === 'CLOSED' || period.status === 'LOCKED'">{{ statusLabel(period.status) }}</span>
+            </div>
+            <p>{{ period.startDate | date:'mediumDate':'UTC' }} – {{ period.endDate | date:'mediumDate':'UTC' }} <small>(end exclusive)</small></p>
+            <div class="action-row">
+              @if (period.status === 'OPEN') {
+                <button class="button button-tertiary" type="button" [disabled]="saving()" (click)="transition(period, 'adjust')">Start adjustments</button>
+                <button class="button button-primary button-small" type="button" [disabled]="saving()" (click)="transition(period, 'close')">Close period</button>
+              } @else if (period.status === 'ADJUSTING') {
+                <button class="button button-primary button-small" type="button" [disabled]="saving()" (click)="transition(period, 'close')">Close period</button>
+              } @else if (period.status === 'CLOSED') {
+                <button class="button button-tertiary" type="button" [disabled]="saving()" (click)="transition(period, 'reopen')">Reopen</button>
+                <button class="button button-danger button-small" type="button" [disabled]="saving()" (click)="transition(period, 'lock')">Lock permanently</button>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </article>
+
+  <article class="card form-card">
+    <div class="card-heading"><div><p class="eyebrow">NEW RESOURCE</p><h3>Create period</h3></div></div>
+    <form class="form-grid" (ngSubmit)="createPeriod()">
+      <label>Period code<input name="periodCode" [(ngModel)]="code" required maxlength="32" placeholder="2026-12" /></label>
+      <label>Period name<input name="periodName" [(ngModel)]="name" required maxlength="100" placeholder="December 2026" /></label>
+      <label>Fiscal year<input type="number" name="fiscalYear" [(ngModel)]="fiscalYear" min="1970" max="2100" required /></label>
+      <label>Period number<input type="number" name="periodNumber" [(ngModel)]="periodNumber" min="1" max="13" required /></label>
+      <label>Start date<input type="date" name="periodStartDate" [(ngModel)]="startDate" required /></label>
+      <label>Last date<input type="date" name="periodLastDate" [(ngModel)]="lastDate" required /></label>
+      <p class="form-note span-two">The API stores an exclusive end date, so the day after your selected last date is sent.</p>
+      <button class="button button-primary span-two" type="submit" [disabled]="saving()">{{ saving() ? 'Creating…' : 'Create accounting period' }}</button>
+    </form>
+  </article>
+</section>

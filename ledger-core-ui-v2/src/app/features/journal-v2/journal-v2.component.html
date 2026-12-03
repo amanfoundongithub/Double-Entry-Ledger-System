@@ -1,0 +1,84 @@
+<section class="feature-grid journal-layout">
+  <article class="card">
+    <div class="card-heading">
+      <div><p class="eyebrow">NEW TRANSACTION</p><h3>Compose entry</h3></div>
+      <span class="balance-pill" [class.is-balanced]="total('debitAmount') > 0 && total('debitAmount') === total('creditAmount')">
+        <span>Dr {{ total('debitAmount') | number:'1.2-2' }}</span>
+        <span>Cr {{ total('creditAmount') | number:'1.2-2' }}</span>
+      </span>
+    </div>
+
+    <form class="form-grid" (ngSubmit)="postEntry()">
+      <label class="span-two">Description<input name="description" [(ngModel)]="description" required maxlength="500" placeholder="What is this entry for?" /></label>
+      <label>Reference<input name="reference" [(ngModel)]="reference" maxlength="64" placeholder="Optional" /></label>
+      <label>Entry type
+        <select name="entryType" [(ngModel)]="entryType">
+          @for (type of entryTypes; track type) { <option [value]="type">{{ type }}</option> }
+        </select>
+      </label>
+      <label>Posting date<input type="date" name="postingDate" [(ngModel)]="postingDate" required /></label>
+      <label>Period
+        <select name="periodId" [(ngModel)]="periodId">
+          <option value="">Resolve from posting date</option>
+          @for (period of periods(); track period.id) {
+            <option [value]="period.periodCode">{{ period.periodCode }} · {{ period.status }}</option>
+          }
+        </select>
+      </label>
+      <label>Currency<input name="currency" [(ngModel)]="currency" required maxlength="3" /></label>
+
+      <div class="span-two journal-lines">
+        <div class="line-header"><span>Account</span><span>Debit</span><span>Credit</span><span>Memo</span><span></span></div>
+        @for (line of lines; track $index; let i = $index) {
+          <div class="line-row">
+            <select [(ngModel)]="line.accountId" [name]="'account' + i" aria-label="Account">
+              <option value="">Select account</option>
+              @for (account of accounts(); track account.id) {
+                <option [value]="account.id" [disabled]="!account.active">{{ account.code }} · {{ account.name }}</option>
+              }
+            </select>
+            <input type="number" min="0" step="0.0001" [(ngModel)]="line.debitAmount" [name]="'debit' + i" aria-label="Debit" />
+            <input type="number" min="0" step="0.0001" [(ngModel)]="line.creditAmount" [name]="'credit' + i" aria-label="Credit" />
+            <input [(ngModel)]="line.memo" [name]="'memo' + i" aria-label="Memo" maxlength="255" />
+            <button class="icon-button" type="button" [disabled]="lines.length <= 2" (click)="removeLine(i)" [attr.aria-label]="'Remove line ' + (i + 1)">×</button>
+          </div>
+        }
+        <button class="button button-tertiary" type="button" (click)="addLine()">+ Add line</button>
+      </div>
+      <button class="button button-primary span-two" type="submit" [disabled]="saving()">{{ saving() ? 'Posting…' : 'Post journal entry' }}</button>
+    </form>
+  </article>
+
+  <article class="card">
+    <div class="card-heading">
+      <div><p class="eyebrow">RECENT ACTIVITY</p><h3>Posted entries</h3></div>
+      <div class="record-tools">
+        <span class="count">{{ entries().length }}</span>
+        <button class="button button-secondary button-small" type="button" (click)="loadData()" [disabled]="loading()">Refresh</button>
+      </div>
+    </div>
+    <label class="stacked-field">Reversal audit reason<input name="reversalReason" [(ngModel)]="reversalReason" maxlength="255" placeholder="Required to reverse" /></label>
+    <label class="stacked-field">Reversal period <span class="muted">(optional)</span><input name="reversalPeriod" [(ngModel)]="reversalPeriodId" placeholder="YYYY-MM" /></label>
+    @if (loading()) {
+      <p class="empty-state">Loading entries…</p>
+    } @else if (entries().length === 0) {
+      <div class="empty-state"><strong>Nothing posted yet</strong><span>Newly posted journal entries will appear here.</span></div>
+    } @else {
+      <div class="record-list">
+        @for (entry of entries(); track entry.id) {
+          <article class="record-card">
+            <div class="record-top"><strong class="mono">{{ entry.entryNumber }}</strong><span class="status" [class.status-muted]="entry.status !== 'POSTED'">{{ entry.status }}</span></div>
+            <p>{{ entry.description }}</p>
+            <div class="record-meta"><span>{{ entry.postingDate | date:'mediumDate':'UTC' }}</span><span>{{ entry.periodId }}</span></div>
+            <div class="record-bottom">
+              <strong>{{ entry.currency }} {{ entry.totalAmount | number:'1.2-2' }}</strong>
+              @if (entry.status === 'POSTED') {
+                <button class="button button-danger button-small" type="button" [disabled]="saving()" (click)="reverseEntry(entry)">Reverse</button>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </article>
+</section>

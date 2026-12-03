@@ -11,6 +11,10 @@ The standalone Angular frontend for the LedgerCore v2 API. The existing `ledger-
 - Tenant-scoped template browsing and instantiate-and-post
 - Persistent tenant selection; v2 requests include `X-Tenant-ID` and mutation requests include `X-User-ID`
 
+## UI structure
+
+The workbench provides navigation and tenant selection. Each v2 area is implemented as an independent standalone component under `src/app/features/`: accounts, journal, periods, reports, and templates. Shared layout and responsive feature styles live in `src/app/app.scss` and `src/app/features/v2-workbench/workbench-styles.scss`.
+
 ## Development
 
 Prerequisites:
