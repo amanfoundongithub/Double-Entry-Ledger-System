@@ -1,0 +1,22 @@
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Java and Gradle
+.gradle/
+**/build/
+
+# Node and Angular
+**/node_modules/
+**/dist/
+**/.angular/
+**/coverage/
+
+# IDE and operating system files
+.DS_Store
+.idea/
+*.iml
+
+# Logs
+*.log

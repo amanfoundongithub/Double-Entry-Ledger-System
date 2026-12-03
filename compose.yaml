@@ -1,0 +1,41 @@
+services:
+  mongodb:
+    image: mongo:8.0
+    ports:
+      - "127.0.0.1:${MONGO_PORT:-27017}:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  ledger-service:
+    build:
+      context: ./ledger_service
+      dockerfile: Dockerfile
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017/ledger
+      MONGODB_AUTO_INDEX_CREATION: "true"
+      SPRING_PROFILES_ACTIVE: container
+    ports:
+      - "127.0.0.1:${LEDGER_API_PORT:-5555}:5555"
+
+  ledger-ui:
+    build:
+      context: ./ledger-core-ui
+      dockerfile: Dockerfile
+    depends_on:
+      - ledger-service
+    environment:
+      API_UPSTREAM: http://ledger-service:5555
+    ports:
+      - "127.0.0.1:${LEDGER_UI_PORT:-8080}:8080"
+
+volumes:
+  mongo-data:
