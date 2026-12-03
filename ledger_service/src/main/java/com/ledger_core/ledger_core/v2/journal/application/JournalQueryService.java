@@ -1,6 +1,6 @@
 package com.ledger_core.ledger_core.v2.journal.application;
 
-import com.ledger_core.ledger_core.v1.shared.exceptions.DomainException;
+import com.ledger_core.ledger_core.v2.shared.exceptions.DomainException;
 import com.ledger_core.ledger_core.v2.journal.api.JournalEntryResponse;
 import com.ledger_core.ledger_core.v2.journal.domain.EntryStatus;
 import com.ledger_core.ledger_core.v2.journal.infrastructure.JournalEntryDocument;

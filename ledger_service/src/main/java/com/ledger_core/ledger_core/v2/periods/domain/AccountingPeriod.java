@@ -10,7 +10,7 @@ import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.index.CompoundIndexes;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-import com.ledger_core.ledger_core.v1.shared.exceptions.DomainException;
+import com.ledger_core.ledger_core.v2.shared.exceptions.DomainException;
 
 import java.time.Instant;
 import java.util.Objects;

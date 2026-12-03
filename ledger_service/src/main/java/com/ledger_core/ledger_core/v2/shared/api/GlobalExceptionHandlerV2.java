@@ -1,8 +1,8 @@
 package com.ledger_core.ledger_core.v2.shared.api;
 
 import com.ledger_core.ledger_core.shared.audit.CorrelationContext;
-import com.ledger_core.ledger_core.v1.shared.exceptions.DomainException;
-import com.ledger_core.ledger_core.v1.shared.exceptions.ImbalancedEntryException;
+import com.ledger_core.ledger_core.v2.shared.exceptions.DomainException;
+import com.ledger_core.ledger_core.v2.shared.exceptions.ImbalancedEntryException;
 import com.ledger_core.ledger_core.v2.shared.exceptions.PeriodClosedException;
 
 import org.slf4j.MDC;
@@ -18,15 +18,15 @@ import java.util.stream.Collectors;
 
 /**
  *
- * Legacy helper to control APIs for v2, replacing the legacy v1.
+ * Exception responses for v2 controllers.
  * 
  * @author amanfoundongithub
  * @version 2.1.4
  * 
  */
 @RestControllerAdvice(
-    basePackages = "com.ledger_core.ledger_core.v1",
-    name = "RestControllerAdvisorV2"
+        basePackages = "com.ledger_core.ledger_core.v2",
+        name = "RestControllerAdvisorV2"
 )
 public class GlobalExceptionHandlerV2 {
 
