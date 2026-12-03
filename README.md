@@ -146,6 +146,14 @@ cd ledger_service
 
 The CI workflows run these checks on pushes and pull requests targeting `main`, and also verify the container builds.
 
+## Project policies
+
+- [Contributing](./CONTRIBUTING.md)
+- [Code of Conduct](./CODE_OF_CONDUCT.md)
+- [Security Policy](./SECURITY.md)
+- [Changelog](./CHANGELOG.md)
+- [License](./LICENSE)
+
 ## Container images
 
 Published images:
