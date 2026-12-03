@@ -1,5 +1,10 @@
 # LedgerCore
 
+[![Service CI](https://github.com/amanfoundongithub/Double-Entry-Ledger/actions/workflows/service-ci.yml/badge.svg?branch=main)](https://github.com/amanfoundongithub/Double-Entry-Ledger/actions/workflows/service-ci.yml)
+[![Angular CI](https://github.com/amanfoundongithub/Double-Entry-Ledger/actions/workflows/angular-ci.yml/badge.svg?branch=main)](https://github.com/amanfoundongithub/Double-Entry-Ledger/actions/workflows/angular-ci.yml)
+[![Container Images](https://github.com/amanfoundongithub/Double-Entry-Ledger/actions/workflows/docker-publish.yml/badge.svg?branch=main)](https://github.com/amanfoundongithub/Double-Entry-Ledger/actions/workflows/docker-publish.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+
 LedgerCore is an accrual-based, double-entry general ledger. A Spring Boot REST API manages accounts, journals, periods, reusable templates, schedules, and financial reports; an Angular application provides the working UI. MongoDB is the persistence layer.
 
 ## Features
@@ -13,6 +18,20 @@ LedgerCore is an accrual-based, double-entry general ledger. A Spring Boot REST 
 - **Recurring schedules:** weekly, monthly, quarterly, or yearly template schedules with configurable intervals and next-run dates.
 - **Reliability:** idempotency keys, correlation-ID tracing, domain exceptions, and an outbox event relay.
 - **Runtime:** Java virtual threads are enabled for the Spring application.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser --> UI["Angular UI"]
+    UI -->|"/api/v1 and /api/v2"| API["Spring Boot API"]
+    API --> V1["V1 modules"]
+    API --> V2["V2 modules"]
+    V1 --> MongoDB[(MongoDB)]
+    V2 --> MongoDB
+```
+
+The UI routes API requests through its development proxy or the production nginx proxy. V1 and v2 run side by side in the same backend and maintain version-specific modules and persistence.
 
 ## Technology
 
@@ -103,6 +122,20 @@ npm start
 
 The Angular dev server proxies `/api` to `http://localhost:5555`.
 
+## Run with Docker Compose
+
+Build and start MongoDB, the backend, and the UI:
+
+```bash
+docker compose up --build
+```
+
+- UI: `http://localhost:8080`
+- Backend: `http://localhost:5555`
+- MongoDB data is stored in the `mongo-data` volume and its port is bound to localhost.
+
+To customize the published host ports, copy `.env.example` to `.env` and edit the port values. Stop the services with `docker compose down`; this keeps the database volume.
+
 ## UI routes
 
 | Route | Page |
@@ -149,10 +182,12 @@ The CI workflows run these checks on pushes and pull requests targeting `main`, 
 ## Project policies
 
 - [Contributing](./CONTRIBUTING.md)
+- [Support](./SUPPORT.md)
 - [Code of Conduct](./CODE_OF_CONDUCT.md)
 - [Security Policy](./SECURITY.md)
 - [Changelog](./CHANGELOG.md)
 - [License](./LICENSE)
+- [Manual release workflow](./.github/workflows/release.yml)
 
 ## Container images
 
