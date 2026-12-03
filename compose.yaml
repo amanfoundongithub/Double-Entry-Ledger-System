@@ -37,5 +37,16 @@ services:
     ports:
       - "127.0.0.1:${LEDGER_UI_PORT:-8080}:8080"
 
+  ledger-ui-v2:
+    build:
+      context: ./ledger-core-ui-v2
+      dockerfile: Dockerfile
+    depends_on:
+      - ledger-service
+    environment:
+      API_UPSTREAM: http://ledger-service:5555
+    ports:
+      - "127.0.0.1:${LEDGER_UI_V2_PORT:-8081}:8080"
+
 volumes:
   mongo-data:

@@ -30,7 +30,7 @@ npm ci
 npm start
 ```
 
-Open `http://localhost:4200`. The development proxy forwards `/api` requests to the backend. The initial tenant ID is `demo`; change it in the UI to use another tenant. The selection is stored in this browser.
+Open `http://localhost:4210`. The development proxy forwards `/api` requests to the backend. The initial tenant ID is `demo`; change it in the UI to use another tenant. The selection is stored in this browser.
 
 ## Commands
 
@@ -39,6 +39,7 @@ npm start                 # Development server with API proxy
 npm run lint              # Lint TypeScript and Angular templates
 npm test -- --watch=false # Run unit tests once
 npm run build             # Create the production bundle
+npm run check             # Run lint, tests, and production build
 ```
 
 The production bundle is written to `dist/ledger-core-ui-v2/browser`.
@@ -47,7 +48,9 @@ The production bundle is written to `dist/ledger-core-ui-v2/browser`.
 
 ```bash
 docker build -t ledger-core-ui-v2 .
-docker run --rm -p 8080:8080 \
+docker run --rm -p 8081:8080 \
   -e API_UPSTREAM=http://ledger-service:5555 \
   ledger-core-ui-v2
 ```
+
+Open `http://localhost:8081`.
