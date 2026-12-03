@@ -1,4 +1,4 @@
-package com.ledger_core.ledger_core.shared.constants;
+package com.ledger_core.ledger_core.v2.shared.constants;
 
 /**
  * Shared HTTP header names used by the version 2 API.
