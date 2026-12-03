@@ -28,6 +28,8 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.version.outputs.tag }}
       image_owner: ${{ steps.version.outputs.image_owner }}
+      source_ref: ${{ steps.version.outputs.source_ref }}
+      release_sha: ${{ steps.version.outputs.release_sha }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -68,15 +70,25 @@ jobs:
           fi
 
           tag="v${version}"
+          source_ref="$GITHUB_SHA"
+          release_sha="$GITHUB_SHA"
           if git show-ref --tags --verify --quiet "refs/tags/${tag}"; then
-            echo "Tag ${tag} already exists." >&2
-            exit 1
+            release_sha="$(git rev-parse "${tag}^{commit}")"
+            source_ref="$tag"
+            echo "Resuming existing tag ${tag} at ${release_sha}."
           fi
 
           echo "version=${version}" >> "$GITHUB_OUTPUT"
           echo "tag=${tag}" >> "$GITHUB_OUTPUT"
           image_owner="$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
           echo "image_owner=${image_owner}" >> "$GITHUB_OUTPUT"
+          echo "source_ref=${source_ref}" >> "$GITHUB_OUTPUT"
+          echo "release_sha=${release_sha}" >> "$GITHUB_OUTPUT"
+
+      - name: Check out release source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.version.outputs.source_ref }}
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -122,21 +134,31 @@ jobs:
       contents: write
       packages: write
     steps:
-      - name: Create GitHub Release
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.verify.outputs.source_ref }}
+
+      - name: Create or resume GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ needs.verify.outputs.tag }}
+          RELEASE_SHA: ${{ needs.verify.outputs.release_sha }}
           PRERELEASE: ${{ inputs.prerelease }}
         run: |
-          args=(release create "$RELEASE_TAG"
-            --repo "$GITHUB_REPOSITORY"
-            --target "$GITHUB_SHA"
-            --title "$RELEASE_TAG"
-            --generate-notes)
-          if [[ "$PRERELEASE" == "true" ]]; then
-            args+=(--prerelease)
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release ${RELEASE_TAG} already exists; continuing with image publishing."
+          else
+            args=(release create "$RELEASE_TAG"
+              --repo "$GITHUB_REPOSITORY"
+              --target "$RELEASE_SHA"
+              --title "$RELEASE_TAG"
+              --generate-notes)
+            if [[ "$PRERELEASE" == "true" ]]; then
+              args+=(--prerelease)
+            fi
+            gh "${args[@]}"
           fi
-          gh "${args[@]}"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
