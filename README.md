@@ -56,7 +56,7 @@ The UI routes API requests through its development proxy or the production nginx
     ├── src/main/java/com/ledger_core/ledger_core/
     │   ├── shared/         # Cross-version infrastructure and domain support
     │   ├── v1/             # V1 accounts, journal, periods, reporting, templates, idempotency
-    │   ├── v2/             # V2 accounts, journal, periods, reporting, idempotency
+    │   ├── v2/             # V2 accounts, journal, periods, reporting, templates, idempotency
     │   └── outbox/         # Shared event outbox
     └── Dockerfile
 ```
@@ -156,7 +156,7 @@ The backend exposes the existing API at `/api/v1` and the newer, independently v
 - [API v1 guide](./docs/v1/README.md): existing accounts, journal, periods, reports, and templates API.
 - [API v2 guide](./docs/v2/README.md): tenant-scoped APIs, v2 improvements, routes, headers, and Postman examples.
 
-Both versions support journal posting and reversal with `Idempotency-Key`. V2 scopes these keys to the tenant and uses separate persistence collections for its account, journal, period, and idempotency data. Requests may include `X-Correlation-Id` for tracing.
+Both versions support journal posting and reversal with `Idempotency-Key`. V2 scopes these keys to the tenant and uses separate persistence collections for its accounts, journals, periods, templates, and idempotency data. Requests may include `X-Correlation-Id` for tracing.
 
 ## Validation
 

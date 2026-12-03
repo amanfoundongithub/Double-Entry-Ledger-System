@@ -1,0 +1,349 @@
+{
+  "info": {
+    "_postman_id": "8016b58c-d395-447b-971c-12aa5f1cb46d",
+    "name": "Ledger Templates API v2",
+    "description": "Postman collection for v2 template management, schedules, and instantiation. Configure baseUrl, tenantId, debitAccountCode, creditAccountCode, and periodId. Run requests in order; Delete template is destructive and is last.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const today = new Date().toISOString().slice(0, 10);",
+          "const year = new Date().getUTCFullYear();",
+          "pm.collectionVariables.set('today', today);",
+          "pm.collectionVariables.set('scheduleEndDate', `${year + 5}-12-31`);"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5555",
+      "type": "string"
+    },
+    {
+      "key": "tenantId",
+      "value": "demo-tenant",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "postman-user",
+      "type": "string"
+    },
+    {
+      "key": "debitAccountCode",
+      "value": "1000",
+      "type": "string"
+    },
+    {
+      "key": "creditAccountCode",
+      "value": "4000",
+      "type": "string"
+    },
+    {
+      "key": "currency",
+      "value": "INR",
+      "type": "string"
+    },
+    {
+      "key": "periodId",
+      "value": "2026-12",
+      "type": "string"
+    },
+    {
+      "key": "templateId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "templateCode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "createCode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "idempotencyKey",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "today",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "scheduleEndDate",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Create template",
+      "description": "Creates a recurring template with fixed debit and credit lines. The referenced accounts must exist, be active, and use the configured currency.",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('createCode', 'PMT-' + Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Template created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "if (pm.response.code === 201) {",
+              "    const template = pm.response.json();",
+              "    if (template.id) pm.collectionVariables.set('templateId', template.id);",
+              "    if (template.code) pm.collectionVariables.set('templateCode', template.code);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          },
+          {
+            "key": "X-User-ID",
+            "value": "{{userId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"{{createCode}}\",\n  \"name\": \"Postman Recurring Template\",\n  \"description\": \"Created by the Templates API v2 Postman collection\",\n  \"defaultDescription\": \"Postman template journal entry\",\n  \"referencePrefix\": \"PMT-\",\n  \"currency\": \"{{currency}}\",\n  \"category\": \"REVENUE\",\n  \"lines\": [\n    {\n      \"lineNumber\": 1,\n      \"accountCode\": \"{{debitAccountCode}}\",\n      \"accountName\": \"Postman Debit Account\",\n      \"accountType\": \"ASSET\",\n      \"side\": \"DEBIT\",\n      \"cashFlowCategory\": \"NONE\",\n      \"defaultMemo\": \"Postman template debit\",\n      \"allocationType\": \"FIXED\",\n      \"fixedAmount\": 100.00,\n      \"percentValue\": null,\n      \"balancingLeg\": false,\n      \"metadata\": {}\n    },\n    {\n      \"lineNumber\": 2,\n      \"accountCode\": \"{{creditAccountCode}}\",\n      \"accountName\": \"Postman Credit Account\",\n      \"accountType\": \"REVENUE\",\n      \"side\": \"CREDIT\",\n      \"cashFlowCategory\": \"NONE\",\n      \"defaultMemo\": \"Postman template credit\",\n      \"allocationType\": \"FIXED\",\n      \"fixedAmount\": 100.00,\n      \"percentValue\": null,\n      \"balancingLeg\": false,\n      \"metadata\": {}\n    }\n  ],\n  \"schedule\": {\n    \"frequency\": \"MONTHLY\",\n    \"interval\": 1,\n    \"startDate\": \"{{today}}\",\n    \"endDate\": \"{{scheduleEndDate}}\",\n    \"nextRunDate\": \"{{today}}\",\n    \"autoAdvanceOnPost\": true\n  },\n  \"metadata\": {\n    \"source\": \"postman\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v2/templates"
+      }
+    },
+    {
+      "name": "List templates",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v2/templates?category=REVENUE&activeOnly=true&page=0&size=20&sort=code,asc"
+      }
+    },
+    {
+      "name": "Get template by ID",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v2/templates/{{templateId}}"
+      }
+    },
+    {
+      "name": "Get template by code",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v2/templates/code/{{templateCode}}"
+      }
+    },
+    {
+      "name": "Update template",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          },
+          {
+            "key": "X-User-ID",
+            "value": "{{userId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Updated Template\",\n  \"description\": \"Updated by the Templates API v2 Postman collection\",\n  \"defaultDescription\": \"Updated Postman template journal entry\",\n  \"referencePrefix\": \"PMT-\",\n  \"category\": \"REVENUE\",\n  \"lines\": [\n    {\n      \"lineNumber\": 1,\n      \"accountCode\": \"{{debitAccountCode}}\",\n      \"accountName\": \"Postman Debit Account\",\n      \"accountType\": \"ASSET\",\n      \"side\": \"DEBIT\",\n      \"cashFlowCategory\": \"NONE\",\n      \"defaultMemo\": \"Postman template debit\",\n      \"allocationType\": \"FIXED\",\n      \"fixedAmount\": 100.00,\n      \"percentValue\": null,\n      \"balancingLeg\": false,\n      \"metadata\": {}\n    },\n    {\n      \"lineNumber\": 2,\n      \"accountCode\": \"{{creditAccountCode}}\",\n      \"accountName\": \"Postman Credit Account\",\n      \"accountType\": \"REVENUE\",\n      \"side\": \"CREDIT\",\n      \"cashFlowCategory\": \"NONE\",\n      \"defaultMemo\": \"Postman template credit\",\n      \"allocationType\": \"FIXED\",\n      \"fixedAmount\": 100.00,\n      \"percentValue\": null,\n      \"balancingLeg\": false,\n      \"metadata\": {}\n    }\n  ],\n  \"schedule\": {\n    \"frequency\": \"MONTHLY\",\n    \"interval\": 1,\n    \"startDate\": \"{{today}}\",\n    \"endDate\": \"{{scheduleEndDate}}\",\n    \"nextRunDate\": \"{{today}}\",\n    \"autoAdvanceOnPost\": true\n  },\n  \"metadata\": {\n    \"source\": \"postman\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v2/templates/{{templateId}}"
+      }
+    },
+    {
+      "name": "Deactivate template",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          },
+          {
+            "key": "X-User-ID",
+            "value": "{{userId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v2/templates/{{templateId}}/deactivate"
+      }
+    },
+    {
+      "name": "Activate template",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          },
+          {
+            "key": "X-User-ID",
+            "value": "{{userId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v2/templates/{{templateId}}/activate"
+      }
+    },
+    {
+      "name": "Find due templates",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v2/templates/schedules/due?asOfDate={{today}}"
+      }
+    },
+    {
+      "name": "Advance template schedule",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v2/templates/{{templateId}}/advance-schedule?executionDate={{today}}"
+      }
+    },
+    {
+      "name": "Instantiate and post template",
+      "description": "Posts the template as a journal entry. Configure an open period and active, directly-postable accounts for the tenant.",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('idempotencyKey', 'template-post-' + Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Template instantiated and journal entry posted', function () {",
+              "    pm.response.to.have.status(201);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          },
+          {
+            "key": "X-User-ID",
+            "value": "{{userId}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{idempotencyKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"baseAmount\": null,\n  \"reference\": \"POSTMAN-TEMPLATE\",\n  \"descriptionOverride\": \"Posted from the Templates API v2 Postman collection\",\n  \"periodId\": \"{{periodId}}\",\n  \"postingDate\": null\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v2/templates/{{templateCode}}/instantiate"
+      }
+    },
+    {
+      "name": "Delete template",
+      "description": "Deletes the custom template created by this collection. Run this request last.",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v2/templates/{{templateId}}"
+      }
+    }
+  ]
+}
