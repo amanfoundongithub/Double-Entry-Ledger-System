@@ -160,8 +160,7 @@ public class JournalEntryTemplateController {
 
             JournalEntryResponse postedEntry = journalPostingService.postEntry(command);
 
-            // Advance the schedule if recurring and auto-advance is enabled
-            commandService.advanceSchedule(tenantId, command.metadata().get("templateId"), LocalDate.now());
+            commandService.advanceScheduleAfterPost(tenantId, command.metadata().get("templateId"));
 
             String responsePayload = jsonMapper.writeValueAsString(postedEntry);
             idempotencyService.complete(tenantId, idempotencyKey, HttpStatus.CREATED.value(), responsePayload);

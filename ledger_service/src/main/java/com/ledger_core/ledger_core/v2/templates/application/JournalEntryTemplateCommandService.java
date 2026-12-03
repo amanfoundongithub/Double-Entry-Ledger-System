@@ -106,6 +106,19 @@ public class JournalEntryTemplateCommandService {
     @Transactional
     public TemplateResponse advanceSchedule(String tenantId, String templateId, LocalDate executionDate) {
         JournalEntryTemplate template = resolveTemplate(tenantId, templateId);
+        return advanceSchedule(template, executionDate);
+    }
+
+    @Transactional
+    public void advanceScheduleAfterPost(String tenantId, String templateId) {
+        JournalEntryTemplate template = resolveTemplate(tenantId, templateId);
+        if (!template.getSchedule().isRecurring() || !template.getSchedule().autoAdvanceOnPost()) {
+            return;
+        }
+        advanceSchedule(template, LocalDate.now(clock));
+    }
+
+    private TemplateResponse advanceSchedule(JournalEntryTemplate template, LocalDate executionDate) {
         Instant now = Instant.now(clock);
         LocalDate effectiveRunDate = executionDate != null ? executionDate : LocalDate.now(clock);
 
