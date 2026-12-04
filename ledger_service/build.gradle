@@ -35,6 +35,12 @@ dependencies {
 	// Bean Validation (Jakarta Validation)
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
 
+	// Password hashing (BCrypt only; no Spring Security filter chain)
+	implementation 'org.springframework.security:spring-security-crypto'
+
+	// Signed JWT access tokens
+	implementation 'com.nimbusds:nimbus-jose-jwt:10.5'
+
 	// Health & Observability
 	implementation 'org.springframework.boot:spring-boot-starter-actuator'
 

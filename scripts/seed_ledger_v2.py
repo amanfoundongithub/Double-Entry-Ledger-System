@@ -12,7 +12,7 @@ from urllib.request import Request, urlopen
 DEFAULT_BASE_URL = "http://localhost:5555/api/v2"
 DEFAULT_TENANT_ID = "ledger-v2-demo"
 SEED_NAMESPACE = uuid.UUID("cb6f0ed4-48b4-4d54-a182-995ad8cc534f")
-ACTOR = "seed-script-v2"
+ACCESS_TOKENS: dict[str, str] = {}
 PERIOD_CODE = "2026-12"
 
 ACCOUNT_SPECS: tuple[dict[str, Any], ...] = (
@@ -165,12 +165,30 @@ def idempotency_key(tenant_id: str, operation: str) -> str:
 def request_headers(tenant_id: str, *, idempotency: str | None = None) -> dict[str, str]:
     headers = {
         "X-Tenant-ID": tenant_id,
-        "X-User-ID": ACTOR,
         "X-Correlation-Id": str(uuid.uuid4()),
     }
+    token = ACCESS_TOKENS.get(tenant_id)
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
     if idempotency:
         headers["Idempotency-Key"] = idempotency
     return headers
+
+
+def login(base_url: str, tenant_id: str, email: str, password: str) -> None:
+    session = request_json(
+        base_url,
+        "/auth/login",
+        "POST",
+        tenant_id,
+        payload={"tenantId": tenant_id, "email": email, "password": password},
+    )
+    if session.get("session", {}).get("user", {}).get("mustChangePassword"):
+        raise RuntimeError(
+            f"{email} must change its temporary password first (sign in to the UI or call /auth/change-password)"
+        )
+    ACCESS_TOKENS[tenant_id] = session["accessToken"]
+    print(f"Signed in as {email} to organization {tenant_id!r}")
 
 
 def request_json(
@@ -335,6 +353,16 @@ def parse_args() -> argparse.Namespace:
         help="Tenant ID to seed; repeat the option or provide comma-separated IDs. Required with --apply.",
     )
     parser.add_argument(
+        "--email",
+        default=os.getenv("LEDGER_V2_EMAIL"),
+        help="Login email of an organization administrator (or LEDGER_V2_EMAIL). Required with --apply.",
+    )
+    parser.add_argument(
+        "--password",
+        default=os.getenv("LEDGER_V2_PASSWORD"),
+        help="Login password (prefer the LEDGER_V2_PASSWORD environment variable). Required with --apply.",
+    )
+    parser.add_argument(
         "--apply",
         action="store_true",
         help="Write seed data. Without this flag the script only prints its plan.",
@@ -350,7 +378,7 @@ def print_plan(base_url: str, tenant_ids: list[str]) -> None:
             f"template {TEMPLATE_CODE}; post {len(JOURNAL_SPECS)} balanced entries "
             "and instantiate the template."
         )
-    print("No HTTP requests were made. Add --apply to write to the selected API.")
+    print("No HTTP requests were made. Add --apply (with --email and --password of an organization administrator) to write to the selected API.")
 
 
 def seed(base_url: str, tenant_id: str) -> None:
@@ -406,8 +434,16 @@ def main() -> int:
         )
         return 2
 
+    if not args.email or not args.password:
+        print(
+            "Error: pass --email and --password (or set LEDGER_V2_EMAIL and LEDGER_V2_PASSWORD) when using --apply.",
+            file=sys.stderr,
+        )
+        return 2
+
     for tenant_id in tenant_ids:
         try:
+            login(base_url, tenant_id, args.email, args.password)
             seed(base_url, tenant_id)
         except (KeyError, RuntimeError, OSError) as error:
             print(f"Seed stopped for tenant {tenant_id!r}: {error}", file=sys.stderr)

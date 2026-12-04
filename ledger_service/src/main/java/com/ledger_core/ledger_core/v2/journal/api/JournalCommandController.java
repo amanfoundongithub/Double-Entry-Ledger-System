@@ -2,6 +2,8 @@ package com.ledger_core.ledger_core.v2.journal.api;
 
 import com.ledger_core.ledger_core.v2.idempotency.application.IdempotencyService;
 import com.ledger_core.ledger_core.v2.journal.application.JournalPostingService;
+import com.ledger_core.ledger_core.v2.security.Permission;
+import com.ledger_core.ledger_core.v2.security.RequiresPermission;
 import com.ledger_core.ledger_core.v2.shared.constants.HeaderConstants;
 
 import jakarta.validation.Valid;
@@ -55,6 +57,7 @@ public class JournalCommandController {
      * @throws JacksonException If the request or response cannot be serialized.
      */
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @RequiresPermission(Permission.JOURNAL_POST)
     public ResponseEntity<String> postEntry(
             @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
             @RequestHeader("Idempotency-Key") String idempotencyKey,
@@ -100,6 +103,7 @@ public class JournalCommandController {
      * @throws JacksonException If the request or response cannot be serialized.
      */
     @PostMapping(value = "/{id}/reverse", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @RequiresPermission(Permission.JOURNAL_REVERSE)
     public ResponseEntity<String> reverseEntry(
             @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
             @RequestHeader("Idempotency-Key") String idempotencyKey,

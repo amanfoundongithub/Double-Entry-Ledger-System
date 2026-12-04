@@ -1,0 +1,61 @@
+<div class="auth-layout">
+  <section class="auth-hero" aria-hidden="true">
+    <span class="blob a"></span>
+    <span class="blob b"></span>
+    <span class="blob c"></span>
+    <div class="brand"><span class="brand-mark"><app-icon name="bolt" [size]="24" /></span> LedgerCore</div>
+    <div>
+      <h2>Books you can trust, access you control.</h2>
+      <p class="lead">Double-entry accounting for every organization you run, with permissions that match how your team works.</p>
+      <ul>
+        @for (item of highlights; track item.text; let i = $index) {
+          <li [style.--i]="i"><span class="pip"><app-icon [name]="item.icon" [size]="16" /></span>{{ item.text }}</li>
+        }
+      </ul>
+    </div>
+    <small>Accrual-based ledger · Idempotent posting · Period controls</small>
+  </section>
+
+  <section class="auth-panel">
+    <button type="button" class="btn secondary icon theme-corner" [attr.aria-label]="themeService.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'" (click)="themeService.toggle()">
+      <app-icon [name]="themeService.theme() === 'dark' ? 'sun' : 'moon'" />
+    </button>
+
+    <div class="auth-card">
+      <h1>Welcome back</h1>
+      <p class="sub">Sign in to your organization's ledger.</p>
+
+      @if (reason() === 'expired') {
+        <div class="notice warning"><div><strong>Session ended</strong>Please sign in again to continue.</div></div>
+      }
+
+      <form (ngSubmit)="submit()" [class.shake]="shaking()" novalidate>
+        <label class="field">Organization
+          <input class="input" name="tenantId" [(ngModel)]="tenantId" autocomplete="organization" placeholder="acme" autocapitalize="none" spellcheck="false" />
+          <span class="hint">The organization ID you were given. Platform operators use “platform”.</span>
+        </label>
+        <label class="field">Email
+          <input class="input" type="email" name="email" [(ngModel)]="email" autocomplete="username" placeholder="you@company.com" />
+        </label>
+        <label class="field">Password
+          <span class="input-group">
+            <input class="input" [type]="showPassword() ? 'text' : 'password'" name="password" [(ngModel)]="password" autocomplete="current-password" placeholder="••••••••••" />
+            <button type="button" class="suffix" [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'" (click)="showPassword.set(!showPassword())">
+              <app-icon [name]="showPassword() ? 'eye-off' : 'eye'" [size]="18" />
+            </button>
+          </span>
+        </label>
+
+        @if (error()) {
+          <div class="form-error" role="alert">{{ error() }}</div>
+        }
+
+        <button class="btn primary block" type="submit" [disabled]="submitting()">
+          @if (submitting()) { <span class="spinner"></span> Signing in… } @else { Sign in <app-icon name="arrow-up-right" [size]="18" /> }
+        </button>
+      </form>
+
+      <p class="foot">Locked out or forgot your password? Ask an organization administrator to reset it.</p>
+    </div>
+  </section>
+</div>

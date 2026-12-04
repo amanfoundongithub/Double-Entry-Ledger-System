@@ -1,84 +1,120 @@
-<section class="feature-grid journal-layout">
-  <article class="card">
-    <div class="card-heading">
-      <div><p class="eyebrow">NEW TRANSACTION</p><h3>Compose entry</h3></div>
-      <span class="balance-pill" [class.is-balanced]="total('debitAmount') > 0 && total('debitAmount') === total('creditAmount')">
-        <span>Dr {{ total('debitAmount') | number:'1.2-2' }}</span>
-        <span>Cr {{ total('creditAmount') | number:'1.2-2' }}</span>
-      </span>
+<section class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Ledger</p>
+      <h1>Journal entries</h1>
+      <p>Review posted transactions and record new balanced entries.</p>
     </div>
-
-    <form class="form-grid" (ngSubmit)="postEntry()">
-      <label class="span-two">Description<input name="description" [(ngModel)]="description" required maxlength="500" placeholder="What is this entry for?" /></label>
-      <label>Reference<input name="reference" [(ngModel)]="reference" maxlength="64" placeholder="Optional" /></label>
-      <label>Entry type
-        <select name="entryType" [(ngModel)]="entryType">
-          @for (type of entryTypes; track type) { <option [value]="type">{{ type }}</option> }
-        </select>
-      </label>
-      <label>Posting date<input type="date" name="postingDate" [(ngModel)]="postingDate" required /></label>
-      <label>Period
-        <select name="periodId" [(ngModel)]="periodId">
-          <option value="">Resolve from posting date</option>
-          @for (period of periods(); track period.id) {
-            <option [value]="period.periodCode">{{ period.periodCode }} · {{ period.status }}</option>
-          }
-        </select>
-      </label>
-      <label>Currency<input name="currency" [(ngModel)]="currency" required maxlength="3" /></label>
-
-      <div class="span-two journal-lines">
-        <div class="line-header"><span>Account</span><span>Debit</span><span>Credit</span><span>Memo</span><span></span></div>
-        @for (line of lines; track $index; let i = $index) {
-          <div class="line-row">
-            <select [(ngModel)]="line.accountId" [name]="'account' + i" aria-label="Account">
-              <option value="">Select account</option>
-              @for (account of accounts(); track account.id) {
-                <option [value]="account.id" [disabled]="!account.active">{{ account.code }} · {{ account.name }}</option>
-              }
-            </select>
-            <input type="number" min="0" step="0.0001" [(ngModel)]="line.debitAmount" [name]="'debit' + i" aria-label="Debit" />
-            <input type="number" min="0" step="0.0001" [(ngModel)]="line.creditAmount" [name]="'credit' + i" aria-label="Credit" />
-            <input [(ngModel)]="line.memo" [name]="'memo' + i" aria-label="Memo" maxlength="255" />
-            <button class="icon-button" type="button" [disabled]="lines.length <= 2" (click)="removeLine(i)" [attr.aria-label]="'Remove line ' + (i + 1)">×</button>
-          </div>
-        }
-        <button class="button button-tertiary" type="button" (click)="addLine()">+ Add line</button>
-      </div>
-      <button class="button button-primary span-two" type="submit" [disabled]="saving()">{{ saving() ? 'Posting…' : 'Post journal entry' }}</button>
-    </form>
-  </article>
-
-  <article class="card">
-    <div class="card-heading">
-      <div><p class="eyebrow">RECENT ACTIVITY</p><h3>Posted entries</h3></div>
-      <div class="record-tools">
-        <span class="count">{{ entries().length }}</span>
-        <button class="button button-secondary button-small" type="button" (click)="loadData()" [disabled]="loading()">Refresh</button>
-      </div>
+    <div class="actions">
+      <button type="button" class="btn secondary" (click)="load()" [disabled]="loading()"><app-icon name="refresh" [size]="18" /> Refresh</button>
+      <button *appCan="'JOURNAL_POST'" type="button" class="btn primary" (click)="openCompose()"><app-icon name="plus" [size]="18" /> New entry</button>
     </div>
-    <label class="stacked-field">Reversal audit reason<input name="reversalReason" [(ngModel)]="reversalReason" maxlength="255" placeholder="Required to reverse" /></label>
-    <label class="stacked-field">Reversal period <span class="muted">(optional)</span><input name="reversalPeriod" [(ngModel)]="reversalPeriodId" placeholder="YYYY-MM" /></label>
+  </header>
+
+  <article class="card flush">
     @if (loading()) {
-      <p class="empty-state">Loading entries…</p>
+      <div class="skeleton-rows"><span class="skeleton sk-row"></span><span class="skeleton sk-row"></span><span class="skeleton sk-row"></span></div>
     } @else if (entries().length === 0) {
-      <div class="empty-state"><strong>Nothing posted yet</strong><span>Newly posted journal entries will appear here.</span></div>
+      <div class="empty"><span class="empty-icon"><app-icon name="journal" /></span><strong>Nothing posted yet</strong><span>Newly posted journal entries will appear here.</span></div>
     } @else {
-      <div class="record-list">
-        @for (entry of entries(); track entry.id) {
-          <article class="record-card">
-            <div class="record-top"><strong class="mono">{{ entry.entryNumber }}</strong><span class="status" [class.status-muted]="entry.status !== 'POSTED'">{{ entry.status }}</span></div>
-            <p>{{ entry.description }}</p>
-            <div class="record-meta"><span>{{ entry.postingDate | date:'mediumDate':'UTC' }}</span><span>{{ entry.periodId }}</span></div>
-            <div class="record-bottom">
-              <strong>{{ entry.currency }} {{ entry.totalAmount | number:'1.2-2' }}</strong>
-              @if (entry.status === 'POSTED') {
-                <button class="button button-danger button-small" type="button" [disabled]="saving()" (click)="reverseEntry(entry)">Reverse</button>
-              }
+      <ul class="entry-list">
+        @for (entry of entries(); track entry.id; let i = $index) {
+          <li [style.--i]="i" [class.open]="expandedId() === entry.id">
+            <button type="button" class="entry-row" [attr.aria-expanded]="expandedId() === entry.id" (click)="toggle(entry)">
+              <app-icon class="chev" name="chevron" [size]="18" />
+              <span class="entry-main">
+                <strong>{{ entry.description }}</strong>
+                <small><span class="mono">{{ entry.entryNumber }}</span> · {{ entry.postingDate | date: 'mediumDate' : 'UTC' }} · {{ entry.periodId }}</small>
+              </span>
+              <span class="badge" [class.success]="entry.status === 'POSTED'" [class.warning]="entry.status !== 'POSTED'">{{ entry.status }}</span>
+              <strong class="num">{{ entry.currency }} {{ entry.totalAmount | number: '1.2-2' }}</strong>
+            </button>
+            <div class="entry-detail">
+              <div>
+                <table class="table compact">
+                  <thead><tr><th>Account</th><th>Memo</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead>
+                  <tbody>
+                    @for (line of entry.lines; track line.lineNumber) {
+                      <tr>
+                        <td><span class="mono">{{ line.accountCode }}</span> <span class="muted">{{ line.accountName }}</span></td>
+                        <td class="muted">{{ line.memo || '—' }}</td>
+                        <td class="num">{{ +line.debitAmount > 0 ? (line.debitAmount | number: '1.2-2') : '' }}</td>
+                        <td class="num">{{ +line.creditAmount > 0 ? (line.creditAmount | number: '1.2-2') : '' }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+                <div class="detail-foot">
+                  <span class="muted">Posted by {{ entry.createdBy }} · {{ entry.createdAt | date: 'medium' }}</span>
+                  @if (entry.status === 'POSTED') {
+                    <button *appCan="'JOURNAL_REVERSE'" type="button" class="btn danger sm" (click)="reversing.set(entry)"><app-icon name="undo" [size]="16" /> Reverse</button>
+                  }
+                </div>
+              </div>
             </div>
-          </article>
+          </li>
         }
-      </div>
+      </ul>
     }
   </article>
 </section>
+
+@if (composing()) {
+  <app-modal heading="New journal entry" subtitle="Total debits must equal total credits." [wide]="true" (closed)="composing.set(false)">
+    <form id="compose-entry" class="form-grid" (ngSubmit)="post()">
+      <label class="field span-2">Description<input class="input" name="description" [(ngModel)]="description" required maxlength="500" placeholder="What is this entry for?" /></label>
+      <label class="field">Reference<input class="input" name="reference" [(ngModel)]="reference" maxlength="64" placeholder="Optional" /></label>
+      <label class="field">Entry type
+        <select class="select" name="entryType" [(ngModel)]="entryType">
+          @for (type of entryTypes; track type) { <option [value]="type">{{ type }}</option> }
+        </select>
+      </label>
+      <label class="field">Posting date<input class="input" type="date" name="postingDate" [(ngModel)]="postingDate" required /></label>
+      <label class="field">Period
+        <select class="select" name="periodId" [(ngModel)]="periodId">
+          <option value="">Resolve from posting date</option>
+          @for (period of periods(); track period.id) { <option [value]="period.periodCode">{{ period.periodCode }} · {{ period.status }}</option> }
+        </select>
+      </label>
+      <label class="field">Currency<input class="input" name="currency" [(ngModel)]="currency" required maxlength="3" /></label>
+
+      <div class="span-2 lines">
+        <div class="line-head"><span>Account</span><span>Debit</span><span>Credit</span><span>Memo</span><span></span></div>
+        @for (line of lines(); track $index; let i = $index) {
+          <div class="line-row">
+            <select class="select" [ngModel]="line.accountId" (ngModelChange)="updateLine(i, { accountId: $event })" [name]="'account' + i" aria-label="Account">
+              <option value="">Select account</option>
+              @for (account of accounts(); track account.id) { <option [value]="account.id" [disabled]="!account.active">{{ account.code }} · {{ account.name }}</option> }
+            </select>
+            <input class="input" type="number" min="0" step="0.0001" [ngModel]="line.debitAmount" (ngModelChange)="updateLine(i, { debitAmount: $event })" [name]="'debit' + i" aria-label="Debit" />
+            <input class="input" type="number" min="0" step="0.0001" [ngModel]="line.creditAmount" (ngModelChange)="updateLine(i, { creditAmount: $event })" [name]="'credit' + i" aria-label="Credit" />
+            <input class="input" [ngModel]="line.memo" (ngModelChange)="updateLine(i, { memo: $event })" [name]="'memo' + i" aria-label="Memo" maxlength="255" />
+            <button class="btn ghost icon sm" type="button" [disabled]="lines().length <= 2" (click)="removeLine(i)" [attr.aria-label]="'Remove line ' + (i + 1)"><app-icon name="x" [size]="16" /></button>
+          </div>
+        }
+        <button class="btn ghost sm" type="button" (click)="addLine()"><app-icon name="plus" [size]="16" /> Add line</button>
+      </div>
+    </form>
+    <ng-container modal-actions>
+      <span class="balance-pill" [class.ok]="balanced()"><span>Dr {{ totalDebit() | number: '1.2-2' }}</span><span>Cr {{ totalCredit() | number: '1.2-2' }}</span></span>
+      <button type="button" class="btn ghost" (click)="composing.set(false)">Cancel</button>
+      <button type="submit" form="compose-entry" class="btn primary" [disabled]="saving() || !balanced()">
+        @if (saving()) { <span class="spinner"></span> Posting… } @else { Post entry }
+      </button>
+    </ng-container>
+  </app-modal>
+}
+
+@if (reversing(); as target) {
+  <app-modal heading="Reverse entry" [subtitle]="target.entryNumber + ' · ' + target.description" (closed)="reversing.set(null)">
+    <div class="notice warning"><div><strong>This posts an offsetting entry</strong>The original entry is marked reversed and stays in the audit history.</div></div>
+    <label class="field">Audit reason<input class="input" name="reversalReason" [(ngModel)]="reversalReason" maxlength="255" placeholder="Why is this being reversed?" /></label>
+    <label class="field">Reversal period <span class="hint">Optional. Defaults to the entry's period.</span><input class="input" name="reversalPeriod" [(ngModel)]="reversalPeriodId" placeholder="YYYY-MM" /></label>
+    <ng-container modal-actions>
+      <button type="button" class="btn ghost" (click)="reversing.set(null)">Cancel</button>
+      <button type="button" class="btn danger" [disabled]="saving()" (click)="reverse()">
+        @if (saving()) { <span class="spinner"></span> Reversing… } @else { Reverse entry }
+      </button>
+    </ng-container>
+  </app-modal>
+}

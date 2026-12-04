@@ -1,51 +1,58 @@
-<section class="template-layout">
-  <article class="card">
-    <div class="card-heading">
-      <div><p class="eyebrow">AVAILABLE TEMPLATES</p><h3>Template library</h3></div>
-      <div class="record-tools">
-        <span class="count">{{ templates().length }}</span>
-        <button class="button button-secondary button-small" type="button" (click)="loadTemplates()" [disabled]="loading()">Refresh</button>
-      </div>
+<section class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Ledger</p>
+      <h1>Journal templates</h1>
+      <p>Post consistent entries from your organization's templates.</p>
     </div>
-    @if (loading()) {
-      <p class="empty-state">Loading templates…</p>
-    } @else if (templates().length === 0) {
-      <div class="empty-state"><strong>No templates available</strong><span>Create templates through the API to make them available here.</span></div>
-    } @else {
-      <div class="template-list">
-        @for (template of templates(); track template.id) {
-          <article class="template-card">
-            <div class="record-top">
-              <div><span class="type-tag">{{ template.category }}</span><strong class="template-code mono">{{ template.code }}</strong></div>
-              <span class="status" [class.status-muted]="!template.active">{{ template.active ? 'Active' : 'Inactive' }}</span>
-            </div>
-            <h4>{{ template.name }}</h4>
-            <p>{{ template.description || template.defaultDescription }}</p>
-            <div class="template-meta">
-              <span>{{ template.currency }}</span><span>{{ template.lines.length }} lines</span>
-              @if (template.schedule?.nextRunDate) { <span>Next due {{ template.schedule?.nextRunDate }}</span> }
-            </div>
-            @if (template.active) {
-              <button class="button button-primary button-small" type="button" [disabled]="postingCode() !== null" (click)="instantiate(template)">
-                {{ postingCode() === template.code ? 'Posting…' : 'Instantiate and post' }}
-              </button>
-            }
-          </article>
-        }
-      </div>
-    }
-  </article>
+    <div class="actions">
+      <button type="button" class="btn secondary" (click)="load()" [disabled]="loading()"><app-icon name="refresh" [size]="18" /> Refresh</button>
+    </div>
+  </header>
 
-  <article class="card form-card template-options">
-    <div class="card-heading"><div><p class="eyebrow">POSTING OPTIONS</p><h3>Instantiation details</h3></div></div>
-    <p class="form-note">The same details apply to the next template you post. Each request gets a fresh idempotency key.</p>
-    <div class="form-grid">
-      <label>Base amount <span class="muted">Required for percentage allocations</span><input type="number" name="baseAmount" [(ngModel)]="baseAmount" min="0.01" step="0.01" placeholder="0.00" /></label>
-      <label>Posting date<input type="date" name="postingDate" [(ngModel)]="postingDate" /></label>
-      <label>Reference<input name="reference" [(ngModel)]="reference" maxlength="64" placeholder="Optional" /></label>
-      <label>Period code<input name="periodId" [(ngModel)]="periodId" maxlength="32" placeholder="YYYY-MM" /></label>
-      <label class="span-two">Description override<input name="descriptionOverride" [(ngModel)]="descriptionOverride" maxlength="500" placeholder="Use the template description by default" /></label>
+  @if (loading()) {
+    <div class="grid template-grid"><span class="skeleton card-skel"></span><span class="skeleton card-skel"></span><span class="skeleton card-skel"></span></div>
+  } @else if (templates().length === 0) {
+    <article class="card"><div class="empty"><span class="empty-icon"><app-icon name="templates" /></span><strong>No templates available</strong><span>Create templates through the API to make them available here.</span></div></article>
+  } @else {
+    <div class="grid template-grid stagger">
+      @for (template of templates(); track template.id; let i = $index) {
+        <article class="card is-interactive template-card" [style.--i]="i">
+          <div class="template-top">
+            <span class="badge brand">{{ template.category }}</span>
+            <span class="badge dot" [class.success]="template.active">{{ template.active ? 'Active' : 'Inactive' }}</span>
+          </div>
+          <h3>{{ template.name }}</h3>
+          <p class="mono muted">{{ template.code }}</p>
+          <p class="desc">{{ template.description || template.defaultDescription }}</p>
+          <div class="template-meta">
+            <span>{{ template.currency }}</span><span>{{ template.lines.length }} lines</span>
+            @if (template.schedule?.nextRunDate) { <span>Next due {{ template.schedule?.nextRunDate }}</span> }
+          </div>
+          @if (template.active) {
+            <button *appCan="['TEMPLATE_POST', 'JOURNAL_POST']" type="button" class="btn primary sm" (click)="selected.set(template)"><app-icon name="bolt" [size]="16" /> Instantiate and post</button>
+          }
+        </article>
+      }
     </div>
-    <div class="notice-box"><strong>Posts immediately</strong><span>Instantiating a template creates a journal entry. Confirm the selected period and posting date before continuing.</span></div>
-  </article>
+  }
 </section>
+
+@if (selected(); as template) {
+  <app-modal heading="Post from template" [subtitle]="template.name + ' · ' + template.code" (closed)="selected.set(null)">
+    <div class="notice warning"><div><strong>Posts immediately</strong>Instantiating a template creates a journal entry. Confirm the period and posting date first.</div></div>
+    <form id="instantiate" class="form-grid" (ngSubmit)="instantiate()">
+      <label class="field">Base amount <span class="hint">Required for percentage allocations</span><input class="input" type="number" name="baseAmount" [(ngModel)]="baseAmount" min="0.01" step="0.01" placeholder="0.00" /></label>
+      <label class="field">Posting date<input class="input" type="date" name="postingDate" [(ngModel)]="postingDate" /></label>
+      <label class="field">Reference<input class="input" name="reference" [(ngModel)]="reference" maxlength="64" placeholder="Optional" /></label>
+      <label class="field">Period code<input class="input" name="periodId" [(ngModel)]="periodId" maxlength="32" placeholder="YYYY-MM" /></label>
+      <label class="field span-2">Description override<input class="input" name="descriptionOverride" [(ngModel)]="descriptionOverride" maxlength="500" placeholder="Use the template description by default" /></label>
+    </form>
+    <ng-container modal-actions>
+      <button type="button" class="btn ghost" (click)="selected.set(null)">Cancel</button>
+      <button type="submit" form="instantiate" class="btn primary" [disabled]="posting()">
+        @if (posting()) { <span class="spinner"></span> Posting… } @else { Post entry }
+      </button>
+    </ng-container>
+  </app-modal>
+}

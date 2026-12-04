@@ -1,0 +1,132 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Administration</p>
+      <h1>Users</h1>
+      <p>Invite teammates, assign roles and control who can sign in to <strong>{{ organizationLabel() }}</strong>.</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn secondary" (click)="load()" [disabled]="loading()"><app-icon name="refresh" [size]="18" /> Refresh</button>
+      <button *appCan="'USER_MANAGE'" type="button" class="btn primary" (click)="openCreate()"><app-icon name="plus" [size]="18" /> New user</button>
+    </div>
+  </header>
+
+  @if (scopedTenant()) {
+    <div class="notice mb-16"><div><strong>Managing another organization</strong>You are acting on <span class="mono">{{ scopedTenant() }}</span> as a platform operator. <a routerLink="/platform/organizations">Back to organizations</a></div></div>
+  }
+
+  <article class="card flush">
+    <div class="card-heading toolbar">
+      <form class="search" (ngSubmit)="load()">
+        <app-icon name="search" [size]="18" />
+        <input class="input" type="search" name="search" placeholder="Search name or email" aria-label="Search users" [ngModel]="search()" (ngModelChange)="search.set($event)" />
+      </form>
+      <div class="filters">
+        <div class="segmented" role="group" aria-label="Filter by status">
+          <button type="button" [class.active]="statusFilter() === ''" (click)="setStatus('')">All</button>
+          <button type="button" [class.active]="statusFilter() === 'ACTIVE'" (click)="setStatus('ACTIVE')">Active</button>
+          <button type="button" [class.active]="statusFilter() === 'DISABLED'" (click)="setStatus('DISABLED')">Disabled</button>
+        </div>
+        <select class="select role-filter" aria-label="Filter by role" [ngModel]="roleFilter()" (ngModelChange)="setRole($event)">
+          <option value="">All roles</option>
+          @for (role of roles(); track role.name) { <option [value]="role.name">{{ role.label }}</option> }
+        </select>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="skeleton-rows"><span class="skeleton sk-row"></span><span class="skeleton sk-row"></span><span class="skeleton sk-row"></span></div>
+    } @else if (users().length === 0) {
+      <div class="empty"><span class="empty-icon"><app-icon name="users" /></span><strong>No users found</strong><span>Try a different filter, or invite your first teammate.</span></div>
+    } @else {
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>User</th><th>Roles</th><th>Status</th><th>Last sign-in</th><th></th></tr></thead>
+          <tbody>
+            @for (user of users(); track user.id; let i = $index) {
+              <tr [style.--i]="i">
+                <td><div class="user-cell"><span class="avatar">{{ initials(user) }}</span><div><strong>{{ user.displayName }}@if (isSelf(user)) { <span class="badge brand you">You</span> }</strong><small>{{ user.email }}</small></div></div></td>
+                <td><div class="chips">@for (role of user.roles; track role) { <span class="badge brand">{{ roleLabel(role) }}</span> }</div></td>
+                <td>
+                  <span class="badge dot" [class.success]="user.status === 'ACTIVE'" [class.danger]="user.status === 'DISABLED'">{{ user.status === 'ACTIVE' ? 'Active' : 'Disabled' }}</span>
+                  @if (user.locked) { <span class="badge warning"><app-icon name="lock" [size]="12" /> Locked</span> }
+                  @if (user.mustChangePassword) { <small>Temporary password</small> }
+                </td>
+                <td>@if (user.lastLoginAt) { {{ user.lastLoginAt | date: 'medium' }} } @else { <span class="muted">Never</span> }</td>
+                <td class="actions">
+                  <ng-container *appCan="'USER_MANAGE'">
+                    <button type="button" class="btn ghost icon sm" title="Edit user and roles" aria-label="Edit user and roles" (click)="openEdit(user)"><app-icon name="edit" [size]="17" /></button>
+                    @if (user.locked) { <button type="button" class="btn ghost icon sm" title="Unlock" aria-label="Unlock account" (click)="unlock(user)"><app-icon name="unlock" [size]="17" /></button> }
+                    <button type="button" class="btn ghost icon sm" title="Reset password" aria-label="Reset password" (click)="resetPassword(user)"><app-icon name="key" [size]="17" /></button>
+                    @if (!isSelf(user)) {
+                      <button type="button" class="btn ghost icon sm" [title]="user.status === 'ACTIVE' ? 'Disable user' : 'Enable user'" [attr.aria-label]="user.status === 'ACTIVE' ? 'Disable user' : 'Enable user'" (click)="toggleDisabled(user)"><app-icon [name]="user.status === 'ACTIVE' ? 'ban' : 'check'" [size]="17" /></button>
+                    }
+                  </ng-container>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </article>
+</section>
+
+@if (creating()) {
+  <app-modal heading="Invite a user" subtitle="They sign in with the organization ID, their email and the password below." (closed)="creating.set(false)">
+    <form id="create-user" class="form-grid" (ngSubmit)="create()">
+      <label class="field">Full name<input class="input" name="name" [(ngModel)]="newName" required maxlength="120" placeholder="Ada Lovelace" /></label>
+      <label class="field">Email<input class="input" type="email" name="email" [(ngModel)]="newEmail" required placeholder="ada@company.com" autocomplete="off" /></label>
+      <label class="field span-2">Initial password <span class="hint">Leave blank to generate a temporary one. Users must change it at first sign-in.</span><input class="input" type="text" name="password" [(ngModel)]="newPassword" autocomplete="off" placeholder="Auto-generate" /></label>
+      <fieldset class="span-2 role-picker">
+        <legend>Roles</legend>
+        @for (role of roles(); track role.name) {
+          <label class="role-option" [class.disabled]="!role.assignable">
+            <input type="checkbox" [disabled]="!role.assignable" [checked]="newRoles.includes(role.name)" (change)="newRoles = toggleRole(newRoles, role.name, $any($event.target).checked)" />
+            <span><strong>{{ role.label }}</strong><small>{{ role.assignable ? role.description : 'Not available to you in this organization' }}</small></span>
+          </label>
+        }
+      </fieldset>
+    </form>
+    <ng-container modal-actions>
+      <button type="button" class="btn ghost" (click)="creating.set(false)">Cancel</button>
+      <button type="submit" form="create-user" class="btn primary" [disabled]="saving()">
+        @if (saving()) { <span class="spinner"></span> Creating… } @else { Create user }
+      </button>
+    </ng-container>
+  </app-modal>
+}
+
+@if (editing(); as user) {
+  <app-modal heading="Edit user" [subtitle]="user.email" (closed)="editing.set(null)">
+    <form id="edit-user" class="form-grid" (ngSubmit)="saveEdit()">
+      <label class="field span-2">Full name<input class="input" name="editName" [(ngModel)]="editName" required maxlength="120" /></label>
+      <fieldset class="span-2 role-picker">
+        <legend>Roles</legend>
+        @for (role of roles(); track role.name) {
+          <label class="role-option" [class.disabled]="!role.assignable && !editRoles.includes(role.name)">
+            <input type="checkbox" [disabled]="!role.assignable" [checked]="editRoles.includes(role.name)" (change)="editRoles = toggleRole(editRoles, role.name, $any($event.target).checked)" />
+            <span><strong>{{ role.label }}</strong><small>{{ role.description }}</small></span>
+          </label>
+        }
+      </fieldset>
+    </form>
+    <ng-container modal-actions>
+      <button type="button" class="btn ghost" (click)="editing.set(null)">Cancel</button>
+      <button type="submit" form="edit-user" class="btn primary" [disabled]="saving()">
+        @if (saving()) { <span class="spinner"></span> Saving… } @else { Save changes }
+      </button>
+    </ng-container>
+  </app-modal>
+}
+
+@if (revealed(); as secret) {
+  <app-modal heading="Temporary password" [subtitle]="secret.email" (closed)="closeReveal()">
+    <div class="notice warning"><div><strong>Shown only once</strong>Share it securely. The user will be asked to choose a new password when they sign in.</div></div>
+    <div class="secret">
+      <code>{{ secret.password }}</code>
+      <button type="button" class="btn secondary sm" (click)="copyPassword()"><app-icon [name]="copied() ? 'check' : 'copy'" [size]="16" /> {{ copied() ? 'Copied' : 'Copy' }}</button>
+    </div>
+    <ng-container modal-actions><button type="button" class="btn primary" (click)="closeReveal()">Done</button></ng-container>
+  </app-modal>
+}

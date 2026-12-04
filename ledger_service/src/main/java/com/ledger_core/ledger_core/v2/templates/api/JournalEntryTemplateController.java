@@ -4,6 +4,8 @@ import com.ledger_core.ledger_core.v2.idempotency.application.IdempotencyService
 import com.ledger_core.ledger_core.v2.journal.api.JournalEntryResponse;
 import com.ledger_core.ledger_core.v2.journal.api.PostJournalEntryCommand;
 import com.ledger_core.ledger_core.v2.journal.application.JournalPostingService;
+import com.ledger_core.ledger_core.v2.security.Permission;
+import com.ledger_core.ledger_core.v2.security.RequiresPermission;
 import com.ledger_core.ledger_core.v2.templates.application.JournalEntryTemplateCommandService;
 import com.ledger_core.ledger_core.v2.templates.application.JournalEntryTemplateInstantiationService;
 import com.ledger_core.ledger_core.v2.templates.application.JournalEntryTemplateQueryService;
@@ -66,6 +68,7 @@ public class JournalEntryTemplateController {
     // --- Write Operations (Commands) ---
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @RequiresPermission(Permission.TEMPLATE_WRITE)
     public ResponseEntity<TemplateResponse> createTemplate(
             @RequestHeader("X-Tenant-ID") String tenantId,
             @RequestHeader(value = "X-User-ID", defaultValue = "SYSTEM") String actor,
@@ -78,6 +81,7 @@ public class JournalEntryTemplateController {
     }
 
     @PutMapping(value = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @RequiresPermission(Permission.TEMPLATE_WRITE)
     public ResponseEntity<TemplateResponse> updateTemplate(
             @RequestHeader("X-Tenant-ID") String tenantId,
             @RequestHeader(value = "X-User-ID", defaultValue = "SYSTEM") String actor,
@@ -89,6 +93,7 @@ public class JournalEntryTemplateController {
     }
 
     @PatchMapping("/{id}/activate")
+    @RequiresPermission(Permission.TEMPLATE_WRITE)
     public ResponseEntity<TemplateResponse> activateTemplate(
             @RequestHeader("X-Tenant-ID") String tenantId,
             @RequestHeader(value = "X-User-ID", defaultValue = "SYSTEM") String actor,
@@ -98,6 +103,7 @@ public class JournalEntryTemplateController {
     }
 
     @PatchMapping("/{id}/deactivate")
+    @RequiresPermission(Permission.TEMPLATE_WRITE)
     public ResponseEntity<TemplateResponse> deactivateTemplate(
             @RequestHeader("X-Tenant-ID") String tenantId,
             @RequestHeader(value = "X-User-ID", defaultValue = "SYSTEM") String actor,
@@ -108,6 +114,7 @@ public class JournalEntryTemplateController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @RequiresPermission(Permission.TEMPLATE_WRITE)
     public void deleteTemplate(
             @RequestHeader("X-Tenant-ID") String tenantId,
             @PathVariable String id
@@ -116,6 +123,7 @@ public class JournalEntryTemplateController {
     }
 
     @PostMapping("/{id}/advance-schedule")
+    @RequiresPermission(Permission.TEMPLATE_POST)
     public ResponseEntity<TemplateResponse> advanceSchedule(
             @RequestHeader("X-Tenant-ID") String tenantId,
             @PathVariable String id,
@@ -128,6 +136,7 @@ public class JournalEntryTemplateController {
      * Instantiates a template and commits the resulting Journal Entry into the ledger.
      */
     @PostMapping(value = "/{code}/instantiate", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @RequiresPermission({Permission.TEMPLATE_POST, Permission.JOURNAL_POST})
     public ResponseEntity<String> instantiateAndPost(
             @RequestHeader("X-Tenant-ID") String tenantId,
             @RequestHeader("Idempotency-Key") String idempotencyKey,
@@ -177,6 +186,7 @@ public class JournalEntryTemplateController {
     // --- Read Operations (Queries) ---
 
     @GetMapping("/{id}")
+    @RequiresPermission(Permission.TEMPLATE_READ)
     public ResponseEntity<TemplateResponse> getById(
             @RequestHeader("X-Tenant-ID") String tenantId,
             @PathVariable String id
@@ -185,6 +195,7 @@ public class JournalEntryTemplateController {
     }
 
     @GetMapping("/code/{code}")
+    @RequiresPermission(Permission.TEMPLATE_READ)
     public ResponseEntity<TemplateResponse> getByCode(
             @RequestHeader("X-Tenant-ID") String tenantId,
             @PathVariable String code
@@ -193,6 +204,7 @@ public class JournalEntryTemplateController {
     }
 
     @GetMapping
+    @RequiresPermission(Permission.TEMPLATE_READ)
     public ResponseEntity<Page<TemplateResponse>> listTemplates(
             @RequestHeader("X-Tenant-ID") String tenantId,
             @RequestParam(required = false) TemplateCategory category,
@@ -203,6 +215,7 @@ public class JournalEntryTemplateController {
     }
 
     @GetMapping("/schedules/due")
+    @RequiresPermission(Permission.TEMPLATE_READ)
     public ResponseEntity<List<TemplateResponse>> getDueRecurringTemplates(
             @RequestHeader("X-Tenant-ID") String tenantId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate asOfDate

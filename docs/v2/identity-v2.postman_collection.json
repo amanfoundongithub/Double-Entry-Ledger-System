@@ -1,0 +1,286 @@
+{
+  "info": {
+    "_postman_id": "3f1c7a52-6b0e-4a6e-9a39-5d7f0b6e2c11",
+    "name": "Ledger Identity & Access API v2",
+    "description": "Postman collection for v2 sign-in, organizations (tenants), users, roles and the security audit trail. Run Login first: its test script stores accessToken, which all collections send as a bearer token. Platform operators log in to the 'platform' organization and can target another organization by setting tenantId.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5555", "type": "string" },
+    { "key": "accessToken", "value": "", "type": "string" },
+    { "key": "loginTenantId", "value": "platform", "type": "string" },
+    { "key": "loginEmail", "value": "admin@ledger.local", "type": "string" },
+    { "key": "loginPassword", "value": "", "type": "string" },
+    { "key": "tenantId", "value": "demo-tenant", "type": "string" },
+    { "key": "userId", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('accessToken', pm.response.json().accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"{{loginTenantId}}\",\n  \"email\": \"{{loginEmail}}\",\n  \"password\": \"{{loginPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v2/auth/login"
+          }
+        },
+        {
+          "name": "Current session",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/v2/auth/me" }
+        },
+        {
+          "name": "Refresh token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('accessToken', pm.response.json().accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "POST", "header": [], "url": "{{baseUrl}}/api/v2/auth/refresh" }
+        },
+        {
+          "name": "Change password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('accessToken', pm.response.json().accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{loginPassword}}\",\n  \"newPassword\": \"ChangeMe-2026\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v2/auth/change-password"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Organizations",
+      "item": [
+        {
+          "name": "Create organization (platform)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{tenantId}}\",\n  \"name\": \"Demo Organization\",\n  \"legalName\": \"Demo Organization Pvt Ltd\",\n  \"contactEmail\": \"finance@demo.example\",\n  \"admin\": {\n    \"email\": \"admin@demo.example\",\n    \"displayName\": \"Demo Admin\"\n  }\n}"
+            },
+            "url": "{{baseUrl}}/api/v2/tenants"
+          }
+        },
+        {
+          "name": "List organizations (platform)",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/v2/tenants?size=20" }
+        },
+        {
+          "name": "Get organization (platform)",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/v2/tenants/{{tenantId}}" }
+        },
+        {
+          "name": "Suspend organization (platform)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Billing hold\"\n}" },
+            "url": "{{baseUrl}}/api/v2/tenants/{{tenantId}}/suspend"
+          }
+        },
+        {
+          "name": "Activate organization (platform)",
+          "request": { "method": "PATCH", "header": [], "url": "{{baseUrl}}/api/v2/tenants/{{tenantId}}/activate" }
+        },
+        {
+          "name": "Get current organization",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/v2/tenants/current" }
+        },
+        {
+          "name": "Update current organization",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Organization\",\n  \"legalName\": \"Demo Organization Pvt Ltd\",\n  \"contactEmail\": \"finance@demo.example\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v2/tenants/current"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users & roles",
+      "item": [
+        {
+          "name": "List roles",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-Tenant-ID", "value": "{{tenantId}}" }],
+            "url": "{{baseUrl}}/api/v2/roles"
+          }
+        },
+        {
+          "name": "Create user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('userId', pm.response.json().user.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Tenant-ID", "value": "{{tenantId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"accountant@demo.example\",\n  \"displayName\": \"Demo Accountant\",\n  \"roles\": [\"ACCOUNTANT\"]\n}"
+            },
+            "url": "{{baseUrl}}/api/v2/users"
+          }
+        },
+        {
+          "name": "List users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-Tenant-ID", "value": "{{tenantId}}" }],
+            "url": "{{baseUrl}}/api/v2/users?size=20"
+          }
+        },
+        {
+          "name": "Get user",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-Tenant-ID", "value": "{{tenantId}}" }],
+            "url": "{{baseUrl}}/api/v2/users/{{userId}}"
+          }
+        },
+        {
+          "name": "Update user",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Tenant-ID", "value": "{{tenantId}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"displayName\": \"Demo Accountant\"\n}" },
+            "url": "{{baseUrl}}/api/v2/users/{{userId}}"
+          }
+        },
+        {
+          "name": "Replace user roles",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Tenant-ID", "value": "{{tenantId}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"roles\": [\"ACCOUNTANT\", \"AUDITOR\"]\n}" },
+            "url": "{{baseUrl}}/api/v2/users/{{userId}}/roles"
+          }
+        },
+        {
+          "name": "Disable user",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "X-Tenant-ID", "value": "{{tenantId}}" }],
+            "url": "{{baseUrl}}/api/v2/users/{{userId}}/disable"
+          }
+        },
+        {
+          "name": "Enable user",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "X-Tenant-ID", "value": "{{tenantId}}" }],
+            "url": "{{baseUrl}}/api/v2/users/{{userId}}/enable"
+          }
+        },
+        {
+          "name": "Unlock user",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "X-Tenant-ID", "value": "{{tenantId}}" }],
+            "url": "{{baseUrl}}/api/v2/users/{{userId}}/unlock"
+          }
+        },
+        {
+          "name": "Reset user password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-Tenant-ID", "value": "{{tenantId}}" }],
+            "url": "{{baseUrl}}/api/v2/users/{{userId}}/reset-password"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Security audit",
+      "item": [
+        {
+          "name": "List audit events",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-Tenant-ID", "value": "{{tenantId}}" }],
+            "url": "{{baseUrl}}/api/v2/audit-logs?size=50"
+          }
+        }
+      ]
+    }
+  ]
+}

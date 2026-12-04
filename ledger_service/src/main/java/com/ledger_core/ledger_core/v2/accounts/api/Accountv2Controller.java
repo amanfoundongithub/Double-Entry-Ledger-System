@@ -7,6 +7,8 @@ import com.ledger_core.ledger_core.v2.accounts.domain.AccountType;
 import com.ledger_core.ledger_core.v2.accounts.repository.AccountAuditLogRepositoryV2;
 import com.ledger_core.ledger_core.v2.reporting.api.AccountLedgerResponse;
 import com.ledger_core.ledger_core.v2.reporting.application.AccountLedgerService;
+import com.ledger_core.ledger_core.v2.security.Permission;
+import com.ledger_core.ledger_core.v2.security.RequiresPermission;
 import com.ledger_core.ledger_core.v2.shared.constants.HeaderConstants;
 
 import jakarta.validation.Valid;
@@ -60,6 +62,7 @@ public class Accountv2Controller {
      * @return The created account and its location.
      */
     @PostMapping
+    @RequiresPermission(Permission.ACCOUNT_WRITE)
     public ResponseEntity<AccountResponse> createAccount(
             @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
             @RequestHeader(value = HeaderConstants.X_USER_ID_KEY, defaultValue = "SYSTEM") String actor,
@@ -80,6 +83,7 @@ public class Accountv2Controller {
      * @return The updated account.
      */
     @PutMapping("/{id}")
+    @RequiresPermission(Permission.ACCOUNT_WRITE)
     public ResponseEntity<AccountResponse> updateAccount(
             @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
             @RequestHeader(value = HeaderConstants.X_USER_ID_KEY, defaultValue = "SYSTEM") String actor,
@@ -100,6 +104,7 @@ public class Accountv2Controller {
      * @return The deactivated account.
      */
     @PatchMapping("/{id}/deactivate")
+    @RequiresPermission(Permission.ACCOUNT_WRITE)
     public ResponseEntity<AccountResponse> deactivateAccount(
             @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
             @RequestHeader(value = HeaderConstants.X_USER_ID_KEY, defaultValue = "SYSTEM") String actor,
@@ -119,6 +124,7 @@ public class Accountv2Controller {
      * @return The activated account.
      */
     @PatchMapping("/{id}/activate")
+    @RequiresPermission(Permission.ACCOUNT_WRITE)
     public ResponseEntity<AccountResponse> activateAccount(
             @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
             @RequestHeader(value = HeaderConstants.X_USER_ID_KEY, defaultValue = "SYSTEM") String actor,
@@ -136,6 +142,7 @@ public class Accountv2Controller {
      * @return The matching account.
      */
     @GetMapping("/{id}")
+    @RequiresPermission(Permission.ACCOUNT_READ)
     public ResponseEntity<AccountResponse> getById(
             @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
             @PathVariable String id
@@ -151,6 +158,7 @@ public class Accountv2Controller {
      * @return The matching account.
      */
     @GetMapping("/code/{code}")
+    @RequiresPermission(Permission.ACCOUNT_READ)
     public ResponseEntity<AccountResponse> getByCode(
             @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
             @PathVariable String code
@@ -168,6 +176,7 @@ public class Accountv2Controller {
      * @return A page of matching accounts.
      */
     @GetMapping
+    @RequiresPermission(Permission.ACCOUNT_READ)
     public ResponseEntity<Page<AccountResponse>> listAccounts(
             @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
             @RequestParam(required = false) AccountType type,
@@ -184,6 +193,7 @@ public class Accountv2Controller {
      * @return The root account nodes and their descendants.
      */
     @GetMapping("/tree")
+    @RequiresPermission(Permission.ACCOUNT_READ)
     public ResponseEntity<List<AccountTreeNode>> getChartOfAccountsTree(
             @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId
     ) {
@@ -199,6 +209,7 @@ public class Accountv2Controller {
      * @return A page of account audit records.
      */
     @GetMapping("/{id}/audit-logs")
+    @RequiresPermission({Permission.ACCOUNT_READ, Permission.AUDIT_READ})
     public ResponseEntity<Page<AccountAuditLog>> getAccountAuditTrail(
             @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
             @PathVariable String id,
@@ -219,6 +230,7 @@ public class Accountv2Controller {
      * @return The account ledger.
      */
     @GetMapping("/{accountId}/ledger")
+    @RequiresPermission({Permission.ACCOUNT_READ, Permission.JOURNAL_READ})
     public ResponseEntity<AccountLedgerResponse> getAccountLedger(
             @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
             @PathVariable String accountId,

@@ -3,6 +3,8 @@ package com.ledger_core.ledger_core.v2.periods.api;
 import com.ledger_core.ledger_core.v2.periods.application.PeriodCommandService;
 import com.ledger_core.ledger_core.v2.periods.application.PeriodQueryService;
 import com.ledger_core.ledger_core.v2.periods.domain.PeriodStatus;
+import com.ledger_core.ledger_core.v2.security.Permission;
+import com.ledger_core.ledger_core.v2.security.RequiresPermission;
 import com.ledger_core.ledger_core.v2.shared.constants.HeaderConstants;
 
 import jakarta.validation.Valid;
@@ -44,6 +46,7 @@ public class AccountingPeriodController {
     // --- Write Operations (Commands) ---
 
     @PostMapping
+    @RequiresPermission(Permission.PERIOD_MANAGE)
     public ResponseEntity<PeriodResponse> createPeriod(
             @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
             @RequestHeader(value = HeaderConstants.X_USER_ID_KEY, defaultValue = "SYSTEM") String actor,
@@ -54,6 +57,7 @@ public class AccountingPeriodController {
     }
 
     @PatchMapping("/{periodCode}/start-adjustments")
+    @RequiresPermission(Permission.PERIOD_MANAGE)
     public ResponseEntity<PeriodResponse> startAdjustments(
             @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
             @RequestHeader(value = HeaderConstants.X_USER_ID_KEY, defaultValue = "SYSTEM") String actor,
@@ -64,6 +68,7 @@ public class AccountingPeriodController {
     }
 
     @PatchMapping("/{periodCode}/close")
+    @RequiresPermission(Permission.PERIOD_MANAGE)
     public ResponseEntity<PeriodResponse> closePeriod(
             @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
             @RequestHeader(value = HeaderConstants.X_USER_ID_KEY, defaultValue = "SYSTEM") String actor,
@@ -74,6 +79,7 @@ public class AccountingPeriodController {
     }
 
     @PatchMapping("/{periodCode}/reopen")
+    @RequiresPermission(Permission.PERIOD_REOPEN)
     public ResponseEntity<PeriodResponse> reopenPeriod(
             @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
             @RequestHeader(value = HeaderConstants.X_USER_ID_KEY, defaultValue = "SYSTEM") String actor,
@@ -84,6 +90,7 @@ public class AccountingPeriodController {
     }
 
     @PatchMapping("/{periodCode}/lock")
+    @RequiresPermission(Permission.PERIOD_REOPEN)
     public ResponseEntity<PeriodResponse> lockPeriod(
             @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
             @RequestHeader(value = HeaderConstants.X_USER_ID_KEY, defaultValue = "SYSTEM") String actor,
@@ -95,6 +102,7 @@ public class AccountingPeriodController {
     // --- Read Operations (Queries) ---
 
     @GetMapping("/{periodCode}")
+    @RequiresPermission(Permission.PERIOD_READ)
     public ResponseEntity<PeriodResponse> getByPeriodCode(
             @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
             @PathVariable String periodCode
@@ -103,6 +111,7 @@ public class AccountingPeriodController {
     }
 
     @GetMapping
+    @RequiresPermission(Permission.PERIOD_READ)
     public ResponseEntity<Page<PeriodResponse>> listPeriods(
             @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
             @RequestParam(required = false) PeriodStatus status,
@@ -112,6 +121,7 @@ public class AccountingPeriodController {
     }
 
     @GetMapping("/fiscal-year/{fiscalYear}")
+    @RequiresPermission(Permission.PERIOD_READ)
     public ResponseEntity<List<PeriodResponse>> listFiscalYearPeriods(
             @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
             @PathVariable int fiscalYear
@@ -120,6 +130,7 @@ public class AccountingPeriodController {
     }
 
     @GetMapping("/lookup")
+    @RequiresPermission(Permission.PERIOD_READ)
     public ResponseEntity<PeriodResponse> resolvePeriodByDate(
             @RequestHeader(HeaderConstants.X_TENANT_ID_KEY) String tenantId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant date

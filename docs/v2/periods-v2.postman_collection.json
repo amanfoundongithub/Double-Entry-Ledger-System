@@ -5,7 +5,22 @@
     "description": "Postman collection for v2 accounting-period creation, lifecycle transitions, and queries. Configure baseUrl, tenantId, fiscalYear, periodNumber, startDate, endDate, and lookupDate. Run Create period first. Lock period is irreversible and must be run last; the collection closes the period again before locking it.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
   "variable": [
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
     {
       "key": "baseUrl",
       "value": "http://localhost:5555",

@@ -1,47 +1,184 @@
-<section class="report-layout">
-  <article class="card">
-    <div class="card-heading"><div><p class="eyebrow">REPORT BUILDER</p><h3>Choose a report</h3></div></div>
-    <form class="form-grid" (ngSubmit)="runReport()">
-      <label class="span-two">Report
-        <select name="reportType" [(ngModel)]="reportType">
-          @for (report of reportTypes; track report.id) { <option [value]="report.id">{{ report.label }}</option> }
-        </select>
-      </label>
-      <p class="form-note span-two">{{ selectedReportDescription() }}</p>
-      @if (reportType === 'trial-balance' || reportType === 'balance-sheet') {
-        <label class="span-two">As of date<input type="date" name="asOfDate" [(ngModel)]="asOfDate" required /></label>
-      } @else {
-        <label>Start date<input type="date" name="startDate" [(ngModel)]="startDate" required /></label>
-        <label>End date<input type="date" name="endDate" [(ngModel)]="endDate" required /></label>
-      }
-      @if (reportType === 'account-ledger') {
-        <label class="span-two">Account
-          <select name="accountId" [(ngModel)]="accountId" required>
-            <option value="">Select an account</option>
-            @for (account of accounts(); track account.id) {
-              <option [value]="account.id">{{ account.code }} · {{ account.name }}</option>
+<section class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Ledger</p>
+      <h1>Financial reports</h1>
+      <p>Explore statements generated from the ledger.</p>
+    </div>
+  </header>
+
+  <div class="grid grid-report">
+    <article class="card">
+      <div class="card-heading"><div><p class="eyebrow">Report builder</p><h3>Choose a report</h3></div></div>
+      <form class="form-grid" (ngSubmit)="run()">
+        <label class="field span-2">Report
+          <select class="select" name="reportType" [(ngModel)]="reportType">
+            @for (report of reportTypes; track report.id) {
+              @if (report.id !== 'account-ledger' || canRunLedger()) { <option [value]="report.id">{{ report.label }}</option> }
             }
           </select>
         </label>
-      }
-      @if (reportType !== 'account-ledger') {
-        <label class="span-two">Currency<input name="currency" [(ngModel)]="currency" required maxlength="3" /></label>
-      }
-      <button class="button button-primary span-two" type="submit" [disabled]="loading()">{{ loading() ? 'Building report…' : 'Generate report' }}</button>
-    </form>
-  </article>
+        <p class="form-note span-2">{{ description() }}</p>
+        @if (reportType === 'trial-balance' || reportType === 'balance-sheet') {
+          <label class="field span-2">As of date<input class="input" type="date" name="asOfDate" [(ngModel)]="asOfDate" required /></label>
+        } @else {
+          <label class="field">Start date<input class="input" type="date" name="startDate" [(ngModel)]="startDate" required /></label>
+          <label class="field">End date<input class="input" type="date" name="endDate" [(ngModel)]="endDate" required /></label>
+        }
+        @if (reportType === 'account-ledger') {
+          <label class="field span-2">Account
+            <select class="select" name="accountId" [(ngModel)]="accountId" required>
+              <option value="">Select an account</option>
+              @for (account of accounts(); track account.id) { <option [value]="account.id">{{ account.code }} · {{ account.name }}</option> }
+            </select>
+          </label>
+        } @else {
+          <label class="field span-2">Currency<input class="input" name="currency" [(ngModel)]="currency" required maxlength="3" /></label>
+        }
+        <button class="btn primary span-2" type="submit" [disabled]="loading()">
+          @if (loading()) { <span class="spinner"></span> Building report… } @else { <app-icon name="reports" [size]="18" /> Generate report }
+        </button>
+      </form>
+    </article>
 
-  <article class="card report-result-card">
-    <div class="card-heading">
-      <div><p class="eyebrow">RESULT</p><h3>{{ selectedReportLabel() }}</h3></div>
-      @if (result() !== null) { <span class="status">Ready</span> }
-    </div>
-    @if (loading()) {
-      <div class="report-placeholder"><span class="loading-mark"></span><strong>Preparing your report</strong><span>Querying the current tenant’s ledger.</span></div>
-    } @else if (result() !== null) {
-      <pre class="report-output">{{ result() | json }}</pre>
-    } @else {
-      <div class="report-placeholder"><strong>Your report will appear here</strong><span>Choose a report and date range, then generate the results.</span></div>
-    }
-  </article>
+    <article class="card report-card">
+      <div class="card-heading">
+        <div><p class="eyebrow">Result</p><h3>{{ label(generated()) }}</h3></div>
+        @if (loading()) { <span class="badge info">Running…</span> }
+      </div>
+
+      @if (loading() && !generated()) {
+        <div class="skeleton-rows"><span class="skeleton sk-row"></span><span class="skeleton sk-row"></span><span class="skeleton sk-row"></span></div>
+      } @else {
+        <div class="report-body" [class.dim]="loading()">
+          @switch (generated()) {
+            @case ('trial-balance') {
+              @if (trial(); as report) {
+                <div class="report-summary">
+                  <span class="badge dot" [class.success]="report.balanced" [class.danger]="!report.balanced">{{ report.balanced ? 'Balanced' : 'Out of balance' }}</span>
+                  <span class="muted">As of {{ report.asOfDate | date: 'mediumDate' : 'UTC' }} · {{ report.currency }}</span>
+                </div>
+                <div class="table-wrap">
+                  <table class="table">
+                    <thead><tr><th>Account</th><th class="num">Opening</th><th class="num">Debits</th><th class="num">Credits</th><th class="num">Net debit</th><th class="num">Net credit</th></tr></thead>
+                    <tbody>
+                      @for (row of report.rows; track row.accountId; let i = $index) {
+                        <tr [style.--i]="i">
+                          <td><span class="mono">{{ row.accountCode }}</span> {{ row.accountName }}</td>
+                          <td class="num">{{ row.openingBalance | number: '1.2-2' }}</td>
+                          <td class="num">{{ row.periodDebits | number: '1.2-2' }}</td>
+                          <td class="num">{{ row.periodCredits | number: '1.2-2' }}</td>
+                          <td class="num">{{ row.netDebitBalance | number: '1.2-2' }}</td>
+                          <td class="num">{{ row.netCreditBalance | number: '1.2-2' }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                    <tfoot><tr><td colspan="4">Totals</td><td class="num">{{ report.totalDebitBalances | number: '1.2-2' }}</td><td class="num">{{ report.totalCreditBalances | number: '1.2-2' }}</td></tr></tfoot>
+                  </table>
+                </div>
+              }
+            }
+            @case ('income-statement') {
+              @if (income(); as report) {
+                <div class="report-summary"><span class="muted">{{ report.startDate | date: 'mediumDate' : 'UTC' }} – {{ report.endDate | date: 'mediumDate' : 'UTC' }} · {{ report.currency }}</span></div>
+                <div class="statement">
+                  <h4>Revenue</h4>
+                  @for (line of flatten(report.operatingRevenues); track $index) { <div class="row" [class.indent-1]="line.depth === 1" [class.indent-2]="line.depth > 1"><span class="label">{{ line.name }}<small>{{ line.code }}</small></span><span class="num">{{ line.amount | number: '1.2-2' }}</span></div> }
+                  <div class="row total"><span>Total revenue</span><span class="num">{{ report.totalRevenue | number: '1.2-2' }}</span></div>
+                  @if (report.costOfGoodsSold.length) {
+                    <h4>Cost of goods sold</h4>
+                    @for (line of flatten(report.costOfGoodsSold); track $index) { <div class="row"><span class="label">{{ line.name }}<small>{{ line.code }}</small></span><span class="num">{{ line.amount | number: '1.2-2' }}</span></div> }
+                    <div class="row total"><span>Gross profit</span><span class="num">{{ report.grossProfit | number: '1.2-2' }}</span></div>
+                  }
+                  <h4>Operating expenses</h4>
+                  @for (line of flatten(report.operatingExpenses); track $index) { <div class="row" [class.indent-1]="line.depth === 1" [class.indent-2]="line.depth > 1"><span class="label">{{ line.name }}<small>{{ line.code }}</small></span><span class="num">{{ line.amount | number: '1.2-2' }}</span></div> }
+                  <div class="row total"><span>Operating income</span><span class="num">{{ report.operatingIncome | number: '1.2-2' }}</span></div>
+                  @if (report.nonOperatingItems.length) {
+                    <h4>Non-operating items</h4>
+                    @for (line of flatten(report.nonOperatingItems); track $index) { <div class="row"><span class="label">{{ line.name }}<small>{{ line.code }}</small></span><span class="num">{{ line.amount | number: '1.2-2' }}</span></div> }
+                  }
+                  <div class="row total net" [class.positive]="report.netIncome >= 0"><span>Net income</span><span class="num">{{ report.netIncome | number: '1.2-2' }}</span></div>
+                </div>
+              }
+            }
+            @case ('balance-sheet') {
+              @if (balance(); as report) {
+                <div class="report-summary">
+                  <span class="badge dot" [class.success]="report.balanced" [class.danger]="!report.balanced">{{ report.balanced ? 'Balanced' : 'Out of balance' }}</span>
+                  <span class="muted">As of {{ report.asOfDate | date: 'mediumDate' : 'UTC' }} · {{ report.currency }}</span>
+                </div>
+                <div class="statement">
+                  <h4>Assets</h4>
+                  @for (line of flatten(report.assets); track $index) { <div class="row" [class.indent-1]="line.depth === 1" [class.indent-2]="line.depth > 1"><span class="label">{{ line.name }}<small>{{ line.code }}</small></span><span class="num">{{ line.amount | number: '1.2-2' }}</span></div> }
+                  <div class="row total"><span>Total assets</span><span class="num">{{ report.totalAssets | number: '1.2-2' }}</span></div>
+                  <h4>Liabilities</h4>
+                  @for (line of flatten(report.liabilities); track $index) { <div class="row" [class.indent-1]="line.depth === 1" [class.indent-2]="line.depth > 1"><span class="label">{{ line.name }}<small>{{ line.code }}</small></span><span class="num">{{ line.amount | number: '1.2-2' }}</span></div> }
+                  <div class="row total"><span>Total liabilities</span><span class="num">{{ report.totalLiabilities | number: '1.2-2' }}</span></div>
+                  <h4>Equity</h4>
+                  @for (line of flatten(report.equity); track $index) { <div class="row" [class.indent-1]="line.depth === 1" [class.indent-2]="line.depth > 1"><span class="label">{{ line.name }}<small>{{ line.code }}</small></span><span class="num">{{ line.amount | number: '1.2-2' }}</span></div> }
+                  <div class="row"><span>Unclosed net income</span><span class="num">{{ report.cumulativeUnclosedNetIncome | number: '1.2-2' }}</span></div>
+                  <div class="row total"><span>Total equity</span><span class="num">{{ report.totalEquityAndNetIncome | number: '1.2-2' }}</span></div>
+                  <div class="row total net positive"><span>Liabilities and equity</span><span class="num">{{ report.totalLiabilitiesAndEquity | number: '1.2-2' }}</span></div>
+                </div>
+              }
+            }
+            @case ('cash-flow') {
+              @if (cash(); as report) {
+                <div class="report-summary">
+                  <span class="badge dot" [class.success]="report.reconciled" [class.warning]="!report.reconciled">{{ report.reconciled ? 'Reconciled' : 'Variance ' + (report.reconciliationVariance | number: '1.2-2') }}</span>
+                  <span class="muted">{{ report.startDate | date: 'mediumDate' : 'UTC' }} – {{ report.endDate | date: 'mediumDate' : 'UTC' }} · {{ report.currency }}</span>
+                </div>
+                <div class="statement">
+                  <h4>Operating activities</h4>
+                  @for (line of report.operatingActivities; track $index) { <div class="row"><span class="label">{{ line.accountName }}<small>{{ line.accountCode }}</small></span><span class="num">{{ line.netCashImpact | number: '1.2-2' }}</span></div> }
+                  <div class="row total"><span>Net operating cash flow</span><span class="num">{{ report.netOperatingCashFlow | number: '1.2-2' }}</span></div>
+                  <h4>Investing activities</h4>
+                  @for (line of report.investingActivities; track $index) { <div class="row"><span class="label">{{ line.accountName }}<small>{{ line.accountCode }}</small></span><span class="num">{{ line.netCashImpact | number: '1.2-2' }}</span></div> }
+                  <div class="row total"><span>Net investing cash flow</span><span class="num">{{ report.netInvestingCashFlow | number: '1.2-2' }}</span></div>
+                  <h4>Financing activities</h4>
+                  @for (line of report.financingActivities; track $index) { <div class="row"><span class="label">{{ line.accountName }}<small>{{ line.accountCode }}</small></span><span class="num">{{ line.netCashImpact | number: '1.2-2' }}</span></div> }
+                  <div class="row total"><span>Net financing cash flow</span><span class="num">{{ report.netFinancingCashFlow | number: '1.2-2' }}</span></div>
+                  <div class="row"><span>Beginning cash</span><span class="num">{{ report.beginningCashBalance | number: '1.2-2' }}</span></div>
+                  <div class="row"><span>Net change</span><span class="num">{{ report.netCashChange | number: '1.2-2' }}</span></div>
+                  <div class="row total net positive"><span>Ending cash</span><span class="num">{{ report.endingCashBalanceCalculated | number: '1.2-2' }}</span></div>
+                </div>
+              }
+            }
+            @case ('account-ledger') {
+              @if (ledger(); as report) {
+                <div class="report-summary">
+                  <span><strong class="mono">{{ report.accountCode }}</strong> {{ report.accountName }}</span>
+                  <span class="muted">Opening {{ report.openingBalance | number: '1.2-2' }} {{ report.openingBalanceSide }} → Closing {{ report.closingBalance | number: '1.2-2' }} {{ report.closingBalanceSide }}</span>
+                </div>
+                @if (report.entries.length === 0) {
+                  <div class="empty"><strong>No activity</strong><span>No transactions in this date range.</span></div>
+                } @else {
+                  <div class="table-wrap">
+                    <table class="table">
+                      <thead><tr><th>Date</th><th>Entry</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Balance</th></tr></thead>
+                      <tbody>
+                        @for (entry of report.entries; track $index; let i = $index) {
+                          <tr [style.--i]="i">
+                            <td>{{ entry.postingDate | date: 'mediumDate' : 'UTC' }}</td>
+                            <td><span class="mono">{{ entry.entryNumber }}</span><small>{{ entry.description || entry.memo }}</small></td>
+                            <td class="num">{{ entry.debitAmount > 0 ? (entry.debitAmount | number: '1.2-2') : '' }}</td>
+                            <td class="num">{{ entry.creditAmount > 0 ? (entry.creditAmount | number: '1.2-2') : '' }}</td>
+                            <td class="num">{{ entry.runningBalance | number: '1.2-2' }} {{ entry.runningBalanceSide }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                      <tfoot><tr><td colspan="2">{{ report.totalTransactionCount }} transactions</td><td class="num">{{ report.totalDebits | number: '1.2-2' }}</td><td class="num">{{ report.totalCredits | number: '1.2-2' }}</td><td class="num">{{ report.netChange | number: '1.2-2' }}</td></tr></tfoot>
+                    </table>
+                  </div>
+                }
+              }
+            }
+            @default {
+              <div class="empty"><span class="empty-icon"><app-icon name="reports" /></span><strong>Your report will appear here</strong><span>Choose a report and date range, then generate the results.</span></div>
+            }
+          }
+        </div>
+      }
+    </article>
+  </div>
 </section>

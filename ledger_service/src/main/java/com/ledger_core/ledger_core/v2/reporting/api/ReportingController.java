@@ -2,6 +2,8 @@ package com.ledger_core.ledger_core.v2.reporting.api;
 
 import com.ledger_core.ledger_core.v2.reporting.application.AccountLedgerService;
 import com.ledger_core.ledger_core.v2.reporting.application.StatementEngineService;
+import com.ledger_core.ledger_core.v2.security.Permission;
+import com.ledger_core.ledger_core.v2.security.RequiresPermission;
 import com.ledger_core.ledger_core.v2.shared.constants.HeaderConstants;
 
 import org.springframework.format.annotation.DateTimeFormat;
@@ -25,6 +27,7 @@ import java.time.ZoneOffset;
  * @version 2.1.5
  */
 @RestController("reportingControllerV2")
+@RequiresPermission(Permission.REPORT_READ)
 @RequestMapping("/api/v2/reports")
 public class ReportingController {
 

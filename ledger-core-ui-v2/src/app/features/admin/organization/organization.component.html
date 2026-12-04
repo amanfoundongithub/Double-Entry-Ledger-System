@@ -1,0 +1,35 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Administration</p>
+      <h1>Organization</h1>
+      <p>Details shown to your team and on exported statements.</p>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <span class="skeleton card-skel"></span>
+  } @else if (tenant(); as org) {
+    <div class="grid grid-main">
+      <article class="card">
+        <div class="card-heading"><div><p class="eyebrow">Profile</p><h3>Organization details</h3></div></div>
+        <form class="form-grid" (ngSubmit)="save()">
+          <label class="field span-2">Display name<input class="input" name="name" [(ngModel)]="name" required maxlength="120" /></label>
+          <label class="field">Legal name<input class="input" name="legalName" [(ngModel)]="legalName" maxlength="200" placeholder="Optional" /></label>
+          <label class="field">Contact email<input class="input" type="email" name="contactEmail" [(ngModel)]="contactEmail" maxlength="254" placeholder="finance@company.com" /></label>
+          <button class="btn primary span-2" type="submit" [disabled]="saving()">
+            @if (saving()) { <span class="spinner"></span> Saving… } @else { Save changes }
+          </button>
+        </form>
+      </article>
+
+      <article class="card">
+        <div class="card-heading"><div><p class="eyebrow">Identity</p><h3>Organization ID</h3></div><span class="badge dot" [class.success]="org.status === 'ACTIVE'" [class.danger]="org.status !== 'ACTIVE'">{{ org.status }}</span></div>
+        <div class="secret"><code>{{ org.id }}</code></div>
+        <p class="form-note mt-16">Team members enter this ID on the sign-in page. It cannot be changed.</p>
+        <div class="divider"></div>
+        <p class="form-note">Created {{ org.createdAt | date: 'mediumDate' }} by {{ org.createdBy }}</p>
+      </article>
+    </div>
+  }
+</section>

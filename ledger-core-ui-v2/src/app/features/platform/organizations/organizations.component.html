@@ -1,0 +1,108 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Platform</p>
+      <h1>Organizations</h1>
+      <p>Onboard organizations, manage their access and keep every ledger isolated.</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn secondary" (click)="load()" [disabled]="loading()"><app-icon name="refresh" [size]="18" /> Refresh</button>
+      <button type="button" class="btn primary" (click)="openCreate()"><app-icon name="plus" [size]="18" /> New organization</button>
+    </div>
+  </header>
+
+  <article class="card flush">
+    <div class="card-heading toolbar">
+      <form class="search" (ngSubmit)="load()">
+        <app-icon name="search" [size]="18" />
+        <input class="input" type="search" name="search" placeholder="Search name or ID" aria-label="Search organizations" [ngModel]="search()" (ngModelChange)="search.set($event)" />
+      </form>
+      <div class="segmented" role="group" aria-label="Filter by status">
+        <button type="button" [class.active]="statusFilter() === ''" (click)="setStatus('')">All</button>
+        <button type="button" [class.active]="statusFilter() === 'ACTIVE'" (click)="setStatus('ACTIVE')">Active</button>
+        <button type="button" [class.active]="statusFilter() === 'SUSPENDED'" (click)="setStatus('SUSPENDED')">Suspended</button>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="skeleton-rows"><span class="skeleton sk-row"></span><span class="skeleton sk-row"></span><span class="skeleton sk-row"></span></div>
+    } @else if (tenants().length === 0) {
+      <div class="empty"><span class="empty-icon"><app-icon name="globe" /></span><strong>No organizations found</strong><span>Create the first organization to get started.</span></div>
+    } @else {
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Organization</th><th>ID</th><th>Status</th><th>Created</th><th></th></tr></thead>
+          <tbody>
+            @for (tenant of tenants(); track tenant.id; let i = $index) {
+              <tr [style.--i]="i">
+                <td><div class="user-cell"><span class="avatar">{{ tenant.name.charAt(0) }}</span><div><strong>{{ tenant.name }}</strong><small>{{ tenant.contactEmail || tenant.legalName || '—' }}</small></div></div></td>
+                <td><code>{{ tenant.id }}</code>@if (tenant.system) { <span class="badge brand you">Platform</span> }</td>
+                <td>
+                  <span class="badge dot" [class.success]="tenant.status === 'ACTIVE'" [class.danger]="tenant.status === 'SUSPENDED'">{{ tenant.status === 'ACTIVE' ? 'Active' : 'Suspended' }}</span>
+                  @if (tenant.statusReason) { <small>{{ tenant.statusReason }}</small> }
+                </td>
+                <td>{{ tenant.createdAt | date: 'mediumDate' }}<small>by {{ tenant.createdBy }}</small></td>
+                <td class="actions">
+                  <a class="btn ghost sm" routerLink="/admin/users" [queryParams]="{ tenant: tenant.id }"><app-icon name="users" [size]="16" /> Users</a>
+                  <a class="btn ghost sm" routerLink="/admin/audit" [queryParams]="{ tenant: tenant.id }"><app-icon name="audit" [size]="16" /> Audit</a>
+                  @if (!tenant.system) {
+                    @if (tenant.status === 'ACTIVE') {
+                      <button type="button" class="btn danger sm" (click)="openSuspend(tenant)">Suspend</button>
+                    } @else {
+                      <button type="button" class="btn success sm" (click)="activate(tenant)">Activate</button>
+                    }
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </article>
+</section>
+
+@if (creating()) {
+  <app-modal heading="New organization" subtitle="Creates an isolated ledger and its first administrator." [wide]="true" (closed)="creating.set(false)">
+    <form id="create-org" class="form-grid" (ngSubmit)="create()">
+      <label class="field">Organization name<input class="input" name="name" [(ngModel)]="name" (ngModelChange)="suggestId()" required maxlength="120" placeholder="Acme Corporation" /></label>
+      <label class="field">Organization ID <span class="hint">Lowercase letters, digits and hyphens. Used to sign in.</span><input class="input" name="id" [(ngModel)]="id" required maxlength="40" placeholder="acme" autocapitalize="none" spellcheck="false" /></label>
+      <label class="field">Legal name<input class="input" name="legalName" [(ngModel)]="legalName" maxlength="200" placeholder="Optional" /></label>
+      <label class="field">Contact email<input class="input" type="email" name="contactEmail" [(ngModel)]="contactEmail" placeholder="Optional" /></label>
+      <div class="divider span-2"></div>
+      <label class="field">Administrator name<input class="input" name="adminName" [(ngModel)]="adminName" required maxlength="120" placeholder="Ada Lovelace" /></label>
+      <label class="field">Administrator email<input class="input" type="email" name="adminEmail" [(ngModel)]="adminEmail" required autocomplete="off" placeholder="ada@acme.com" /></label>
+      <label class="field span-2">Initial password <span class="hint">Leave blank to generate a temporary one. The administrator must change it at first sign-in.</span><input class="input" name="adminPassword" [(ngModel)]="adminPassword" autocomplete="off" placeholder="Auto-generate" /></label>
+    </form>
+    <ng-container modal-actions>
+      <button type="button" class="btn ghost" (click)="creating.set(false)">Cancel</button>
+      <button type="submit" form="create-org" class="btn primary" [disabled]="saving()">
+        @if (saving()) { <span class="spinner"></span> Creating… } @else { Create organization }
+      </button>
+    </ng-container>
+  </app-modal>
+}
+
+@if (suspending(); as target) {
+  <app-modal heading="Suspend organization" [subtitle]="target.name + ' · ' + target.id" (closed)="suspending.set(null)">
+    <div class="notice danger"><div><strong>Everyone is signed out</strong>Users of this organization cannot sign in or use existing sessions until it is activated again. Data is kept.</div></div>
+    <label class="field">Reason<input class="input" name="suspendReason" [(ngModel)]="suspendReason" maxlength="255" placeholder="Shown in the audit trail" /></label>
+    <ng-container modal-actions>
+      <button type="button" class="btn ghost" (click)="suspending.set(null)">Cancel</button>
+      <button type="button" class="btn danger" [disabled]="saving()" (click)="suspend()">
+        @if (saving()) { <span class="spinner"></span> Suspending… } @else { Suspend organization }
+      </button>
+    </ng-container>
+  </app-modal>
+}
+
+@if (created(); as admin) {
+  <app-modal heading="Administrator credentials" [subtitle]="admin.email + ' · ' + admin.tenantId" (closed)="closeCreated()">
+    <div class="notice warning"><div><strong>Shown only once</strong>Share the organization ID and this temporary password securely. The administrator chooses a new password at first sign-in.</div></div>
+    <div class="secret">
+      <code>{{ admin.password }}</code>
+      <button type="button" class="btn secondary sm" (click)="copyPassword()"><app-icon [name]="copied() ? 'check' : 'copy'" [size]="16" /> {{ copied() ? 'Copied' : 'Copy' }}</button>
+    </div>
+    <ng-container modal-actions><button type="button" class="btn primary" (click)="closeCreated()">Done</button></ng-container>
+  </app-modal>
+}

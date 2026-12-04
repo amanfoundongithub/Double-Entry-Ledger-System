@@ -1,19 +1,32 @@
 # LedgerCore UI
 
-The standalone Angular frontend for the LedgerCore API, kept separate from the existing `ledger-core-ui` application.
+The standalone Angular frontend for the LedgerCore v2 API, kept separate from the existing `ledger-core-ui` application.
 
 ## Features
 
-- Tenant-scoped account listing and account creation
-- Balanced journal posting, recent entries, and reversals
-- Accounting-period creation and lifecycle actions
-- Trial balance, income statement, balance sheet, cash-flow, and account-ledger reports
-- Tenant-scoped template browsing and instantiate-and-post
-- Persistent tenant selection; requests to `/api/v2` include `X-Tenant-ID` and mutation requests include `X-User-ID`
+- **Sign-in and sessions:** organization + email + password sign-in, forced change of temporary passwords, automatic sign-out when a session ends
+- **Role-based UI:** navigation, pages and actions follow the signed-in user's permissions; the API enforces the same rules
+- **Ledger:** chart of accounts, balanced journal posting and reversal, accounting-period lifecycle, journal templates, and structured trial balance, income statement, balance sheet, cash-flow and account-ledger reports
+- **Administration:** users (invite, edit roles, disable, unlock, reset password), roles and permission matrix, organization profile, security audit trail
+- **Platform:** organization onboarding with a first administrator, suspend and activate, and managing a specific organization's users and audit trail
+- **Experience:** light and dark themes, animated page transitions, count-up KPIs, skeleton loading, and `prefers-reduced-motion` support
 
 ## UI structure
 
-The workbench provides navigation and tenant selection. Each area is implemented as an independent standalone component under `src/app/features/`: accounts, journal, periods, reports, and templates. Shared layout and responsive feature styles live in `src/app/app.scss` and `src/app/features/workbench/workbench-styles.scss`.
+```
+src/
+├── styles/                  # Design tokens, motion, shared components, layout
+└── app/
+    ├── core/                # Auth, API services, interceptor, guards, models
+    ├── layout/              # Application shell (sidebar, top bar)
+    ├── shared/              # Icon, modal, count-up and permission directives
+    └── features/            # auth, dashboard, accounts, journal, periods,
+                             # templates, reports, admin/*, platform/*
+```
+
+Every page is a lazily loaded standalone component. Routes declare the permissions they need through `permissionGuard`; templates hide controls with `*appCan="'PERMISSION'"`.
+
+The access token is stored in `localStorage` and sent as a bearer token to `/api/v2`. The tenant comes from the token, so the UI sends no `X-Tenant-ID` or `X-User-ID` headers, except when a platform operator manages another organization.
 
 ## Development
 
@@ -30,7 +43,9 @@ npm ci
 npm start
 ```
 
-Open `http://localhost:4210`. The development proxy forwards `/api` requests to the backend. The initial tenant ID is `demo`; change it in the UI to use another tenant. The selection is stored in this browser.
+Open `http://localhost:4210`. The development proxy forwards `/api` requests to the backend.
+
+On a fresh database the backend creates a platform administrator in the `platform` organization (`admin@ledger.local`; set `LEDGER_BOOTSTRAP_ADMIN_PASSWORD` or read the temporary password from the backend log). Sign in as that user to create organizations and their administrators.
 
 ## Commands
 
