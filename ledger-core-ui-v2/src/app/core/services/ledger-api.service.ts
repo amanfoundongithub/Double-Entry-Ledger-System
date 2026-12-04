@@ -2,6 +2,13 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
+  AccountLedgerReport,
+  BalanceSheetReport,
+  CashFlowReport,
+  IncomeStatementReport,
+  TrialBalanceReport,
+} from '../models/report.models';
+import {
   Account,
   CreateAccountRequest,
   CreatePeriodRequest,
@@ -25,6 +32,22 @@ export class LedgerApiService {
 
   createAccount(request: CreateAccountRequest): Observable<Account> {
     return this.http.post<Account>(`${this.baseUrl}/accounts`, request);
+  }
+
+  deactivateAccount(accountId: string, reason: string): Observable<Account> {
+    return this.http.patch<Account>(
+      `${this.baseUrl}/accounts/${encodeURIComponent(accountId)}/deactivate`,
+      { reason }
+    );
+  }
+
+  activateAccount(accountId: string, reason: string): Observable<Account> {
+    const params = new HttpParams().set('reason', reason);
+    return this.http.patch<Account>(
+      `${this.baseUrl}/accounts/${encodeURIComponent(accountId)}/activate`,
+      null,
+      { params }
+    );
   }
 
   listJournalEntries(): Observable<Page<JournalEntry>> {
@@ -99,35 +122,35 @@ export class LedgerApiService {
     );
   }
 
-  getTrialBalance(asOfDate: string, currency: string): Observable<unknown> {
+  getTrialBalance(asOfDate: string, currency: string): Observable<TrialBalanceReport> {
     const params = new HttpParams().set('asOfDate', asOfDate).set('currency', currency);
-    return this.http.get<unknown>(`${this.baseUrl}/reports/trial-balance`, { params });
+    return this.http.get<TrialBalanceReport>(`${this.baseUrl}/reports/trial-balance`, { params });
   }
 
-  getIncomeStatement(startDate: string, endDate: string, currency: string): Observable<unknown> {
+  getIncomeStatement(startDate: string, endDate: string, currency: string): Observable<IncomeStatementReport> {
     const params = new HttpParams()
       .set('startDate', startDate)
       .set('endDate', endDate)
       .set('currency', currency);
-    return this.http.get<unknown>(`${this.baseUrl}/reports/income-statement`, { params });
+    return this.http.get<IncomeStatementReport>(`${this.baseUrl}/reports/income-statement`, { params });
   }
 
-  getBalanceSheet(asOfDate: string, currency: string): Observable<unknown> {
+  getBalanceSheet(asOfDate: string, currency: string): Observable<BalanceSheetReport> {
     const params = new HttpParams().set('asOfDate', asOfDate).set('currency', currency);
-    return this.http.get<unknown>(`${this.baseUrl}/reports/balance-sheet`, { params });
+    return this.http.get<BalanceSheetReport>(`${this.baseUrl}/reports/balance-sheet`, { params });
   }
 
-  getCashFlowStatement(startDate: string, endDate: string, currency: string): Observable<unknown> {
+  getCashFlowStatement(startDate: string, endDate: string, currency: string): Observable<CashFlowReport> {
     const params = new HttpParams()
       .set('startDate', startDate)
       .set('endDate', endDate)
       .set('currency', currency);
-    return this.http.get<unknown>(`${this.baseUrl}/reports/cash-flow`, { params });
+    return this.http.get<CashFlowReport>(`${this.baseUrl}/reports/cash-flow`, { params });
   }
 
-  getAccountLedger(accountId: string, startDate: string, endDate: string): Observable<unknown> {
+  getAccountLedger(accountId: string, startDate: string, endDate: string): Observable<AccountLedgerReport> {
     const params = new HttpParams().set('startDate', startDate).set('endDate', endDate);
-    return this.http.get<unknown>(
+    return this.http.get<AccountLedgerReport>(
       `${this.baseUrl}/reports/account-ledger/${encodeURIComponent(accountId)}`,
       { params }
     );

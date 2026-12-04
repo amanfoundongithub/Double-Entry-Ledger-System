@@ -1,0 +1,98 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">{{ auth.tenant()?.name }}</p>
+      <h1>{{ greeting() }}</h1>
+      <p>Here is where {{ auth.isPlatformOperator() ? 'the platform' : 'your books' }} stand today.</p>
+    </div>
+  </header>
+
+  <div class="grid grid-kpi stagger">
+    @if (auth.can('ACCOUNT_READ')) {
+      <article class="card kpi is-interactive" [style.--i]="0">
+        <span class="kpi-icon"><app-icon name="accounts" /></span>
+        <span class="kpi-label">Active accounts</span>
+        @if (accounts()) { <strong class="kpi-value" [appCountUp]="activeAccounts()"></strong> } @else { <span class="skeleton sk-value"></span> }
+        <span class="kpi-foot">{{ accounts()?.totalElements ?? 0 }} in the chart</span>
+      </article>
+    }
+    @if (auth.can('PERIOD_READ')) {
+      <article class="card kpi is-interactive" [style.--i]="1">
+        <span class="kpi-icon info"><app-icon name="periods" /></span>
+        <span class="kpi-label">Open periods</span>
+        @if (periods()) { <strong class="kpi-value" [appCountUp]="openPeriods()"></strong> } @else { <span class="skeleton sk-value"></span> }
+        <span class="kpi-foot">{{ periods()?.length ?? 0 }} {{ periods()?.length === 1 ? 'period' : 'periods' }} configured</span>
+      </article>
+    }
+    @if (auth.can('JOURNAL_READ')) {
+      <article class="card kpi is-interactive" [style.--i]="2">
+        <span class="kpi-icon warning"><app-icon name="journal" /></span>
+        <span class="kpi-label">Journal entries</span>
+        @if (entries()) { <strong class="kpi-value" [appCountUp]="entries()!.totalElements"></strong> } @else { <span class="skeleton sk-value"></span> }
+        <span class="kpi-foot">posted to the ledger</span>
+      </article>
+    }
+    @if (auth.can('REPORT_READ')) {
+      <article class="card kpi is-interactive" [style.--i]="3">
+        <span class="kpi-icon success"><app-icon name="trending" /></span>
+        <span class="kpi-label">Total debits</span>
+        @if (trialBalance()) { <strong class="kpi-value" [appCountUp]="trialBalance()!.totalDebitBalances" [decimals]="2"></strong> } @else { <span class="skeleton sk-value wide"></span> }
+        <span class="kpi-foot">
+          @if (trialBalance()?.balanced) { <span class="badge success dot">Books balance</span> } @else if (trialBalance()) { <span class="badge danger dot">Out of balance</span> }
+        </span>
+      </article>
+    }
+    @if (auth.can('TENANT_MANAGE')) {
+      <article class="card kpi is-interactive" [style.--i]="0">
+        <span class="kpi-icon"><app-icon name="globe" /></span>
+        <span class="kpi-label">Organizations</span>
+        @if (tenants()) { <strong class="kpi-value" [appCountUp]="tenants()!.length"></strong> } @else { <span class="skeleton sk-value"></span> }
+        <span class="kpi-foot">{{ activeTenants() }} active · {{ suspendedTenants() }} suspended</span>
+      </article>
+    }
+  </div>
+
+  <div class="grid grid-main mt-20">
+    <article class="card flush">
+      <div class="card-heading">
+        <div><p class="eyebrow">Activity</p><h3>Recent journal entries</h3></div>
+        @if (auth.can('JOURNAL_READ')) { <a class="btn ghost sm" routerLink="/journal">View all <app-icon name="chevron" [size]="16" /></a> }
+      </div>
+      @if (!auth.can('JOURNAL_READ')) {
+        <div class="empty"><span class="empty-icon"><app-icon name="lock" /></span><strong>Journal access not granted</strong><span>Ask an administrator if you need to see ledger activity.</span></div>
+      } @else if (!entries()) {
+        <div class="skeleton-rows"><span class="skeleton sk-row"></span><span class="skeleton sk-row"></span><span class="skeleton sk-row"></span></div>
+      } @else if (entries()!.content.length === 0) {
+        <div class="empty"><span class="empty-icon"><app-icon name="journal" /></span><strong>Nothing posted yet</strong><span>Posted journal entries will appear here.</span></div>
+      } @else {
+        <ul class="activity">
+          @for (entry of entries()!.content.slice(0, 6); track entry.id; let i = $index) {
+            <li [style.--i]="i">
+              <span class="avatar sm"><app-icon name="journal" [size]="16" /></span>
+              <div class="activity-main"><strong>{{ entry.description }}</strong><span>{{ entry.entryNumber }} · {{ entry.postingDate | date: 'mediumDate' : 'UTC' }}</span></div>
+              <span class="num"><strong>{{ entry.currency }} {{ entry.totalAmount | number: '1.2-2' }}</strong></span>
+              <span class="badge" [class.success]="entry.status === 'POSTED'" [class.warning]="entry.status !== 'POSTED'">{{ entry.status }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </article>
+
+    <article class="card">
+      <div class="card-heading"><div><p class="eyebrow">Shortcuts</p><h3>Quick actions</h3></div></div>
+      @if (actions().length === 0) {
+        <div class="empty"><span class="empty-icon"><app-icon name="eye" /></span><strong>Read-only access</strong><span>Your role lets you browse the ledger and reports.</span></div>
+      } @else {
+        <div class="actions-list stagger">
+          @for (action of actions(); track action.path; let i = $index) {
+            <a class="action-tile" [routerLink]="action.path" [style.--i]="i">
+              <span class="kpi-icon"><app-icon [name]="action.icon" /></span>
+              <span><strong>{{ action.label }}</strong><small>{{ action.hint }}</small></span>
+              <app-icon name="chevron" [size]="18" />
+            </a>
+          }
+        </div>
+      }
+    </article>
+  </div>
+</section>

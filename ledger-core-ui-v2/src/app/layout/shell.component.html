@@ -1,0 +1,67 @@
+<div class="shell">
+  <aside class="sidebar" [class.open]="menuOpen()" aria-label="Primary">
+    <a class="brand" routerLink="/dashboard">
+      <span class="brand-mark"><app-icon name="bolt" [size]="22" /></span>
+      <div>
+        <strong>LedgerCore</strong>
+        <span>Double-entry ledger</span>
+      </div>
+    </a>
+
+    @for (section of sections(); track section.title) {
+      <p class="nav-section">{{ section.title }}</p>
+      @for (item of section.items; track item.path) {
+        <a class="nav-link" [routerLink]="item.path" routerLinkActive="active" #rla="routerLinkActive" [attr.aria-current]="rla.isActive ? 'page' : null">
+          <app-icon [name]="item.icon" />
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    }
+
+    <div class="sidebar-foot">
+      <strong><span class="live-dot"></span> {{ auth.tenant()?.name }}</strong>
+      <span>{{ auth.tenant()?.id }} · {{ primaryRole() }}</span>
+    </div>
+  </aside>
+  <button type="button" class="scrim" [class.open]="menuOpen()" aria-label="Close navigation" tabindex="-1" (click)="menuOpen.set(false)"></button>
+
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="btn secondary icon menu-btn" aria-label="Open navigation" (click)="menuOpen.set(true)">
+        <app-icon name="menu" />
+      </button>
+      <span class="org-pill"><app-icon name="building" [size]="16" /> {{ auth.tenant()?.name }}</span>
+      <span class="spacer"></span>
+
+      <button type="button" class="btn secondary icon" [attr.aria-label]="themeService.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'" (click)="themeService.toggle()">
+        <app-icon [name]="themeService.theme() === 'dark' ? 'sun' : 'moon'" />
+      </button>
+
+      <div class="user-menu">
+        <button type="button" class="user-trigger" aria-haspopup="menu" [attr.aria-expanded]="userMenuOpen()" (click)="userMenuOpen.set(!userMenuOpen())">
+          <span class="avatar">{{ initials() }}</span>
+          <span class="meta"><strong>{{ auth.user()?.displayName }}</strong><small>{{ primaryRole() }}</small></span>
+        </button>
+        @if (userMenuOpen()) {
+          <div class="dropdown" role="menu">
+            <div class="who">
+              <strong>{{ auth.user()?.displayName }}</strong>
+              <small>{{ auth.user()?.email }}</small>
+              <div class="chips">
+                @for (role of auth.roles(); track role) {
+                  <span class="badge brand">{{ roleLabel(role) }}</span>
+                }
+              </div>
+            </div>
+            <button type="button" class="item" role="menuitem" routerLink="/change-password"><app-icon name="key" [size]="18" /> Change password</button>
+            <button type="button" class="item danger" role="menuitem" (click)="signOut()"><app-icon name="logout" [size]="18" /> Sign out</button>
+          </div>
+        }
+      </div>
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

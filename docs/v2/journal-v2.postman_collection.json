@@ -5,7 +5,22 @@
     "description": "Postman collection for v2 journal posting, reversal, and query endpoints. Configure baseUrl, tenantId, periodId, account codes, and accountId. Post an entry before running requests that need journalEntryId or entryNumber; run Reverse journal entry last.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
   "variable": [
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
     {
       "key": "baseUrl",
       "value": "http://localhost:5555",

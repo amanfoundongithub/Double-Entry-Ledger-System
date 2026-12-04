@@ -1,45 +1,26 @@
-<div class="shell">
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-mark">LC</span>
-      <div>
-        <h1>LedgerCore</h1>
-        <span class="env-tag">Tenant-scoped double-entry ledger</span>
-      </div>
-    </div>
-    <span class="version-tag">LEDGER API</span>
-  </header>
+<router-outlet />
 
-  <main class="content">
-    <router-outlet />
-  </main>
-
-  @if (notifications.messages().length > 0) {
-    <aside class="toast-stack" aria-live="polite">
-      @for (toast of notifications.messages(); track toast.id) {
-        <div
-          class="toast"
-          [class.toast-success]="toast.kind === 'success'"
-          [class.toast-error]="toast.kind === 'error'"
-          [class.toast-info]="toast.kind === 'info'"
-        >
-          <div>
-            <p class="toast-title">{{ toast.title }}</p>
-            <p class="toast-detail">{{ toast.detail }}</p>
-            @if (toast.correlationId) {
-              <p class="toast-corr">Correlation ID: {{ toast.correlationId }}</p>
-            }
-          </div>
-          <button
-            type="button"
-            class="toast-close"
-            aria-label="Dismiss notification"
-            (click)="notifications.dismiss(toast.id)"
-          >
-            &times;
-          </button>
+@if (notifications.messages().length > 0) {
+  <aside class="toast-stack" aria-live="polite">
+    @for (toast of notifications.messages(); track toast.id) {
+      <div class="toast" [class.success]="toast.kind === 'success'" [class.error]="toast.kind === 'error'" [class.info]="toast.kind === 'info'" role="status">
+        <span class="toast-icon">
+          <app-icon [name]="toast.kind === 'success' ? 'check' : toast.kind === 'error' ? 'alert' : 'info'" [size]="18" />
+        </span>
+        <div class="toast-body">
+          <p class="toast-title">{{ toast.title }}</p>
+          <p class="toast-detail">{{ toast.detail }}</p>
+          @if (toast.correlationId) {
+            <p class="toast-corr">Correlation ID: {{ toast.correlationId }}</p>
+          }
         </div>
-      }
-    </aside>
-  }
-</div>
+        <button type="button" class="toast-close" aria-label="Dismiss notification" (click)="notifications.dismiss(toast.id)">
+          <app-icon name="x" [size]="16" />
+        </button>
+        @if (toast.durationMs) {
+          <span class="toast-timer" [style.animation-duration.ms]="toast.durationMs"></span>
+        }
+      </div>
+    }
+  </aside>
+}

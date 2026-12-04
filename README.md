@@ -131,7 +131,7 @@ npm ci
 npm start
 ```
 
-This UI runs at `http://localhost:4210` and proxies `/api` to the same backend.
+This UI runs at `http://localhost:4210` and proxies `/api` to the same backend. Sign in with an organization ID, email and password. On first start the backend creates the `platform` organization and an administrator (`admin@ledger.local`); set `LEDGER_BOOTSTRAP_ADMIN_PASSWORD` to choose its password, or read the temporary one from the backend log. See the [API v2 guide](./docs/v2/README.md) for roles and permissions.
 
 ## Run with Docker Compose
 
@@ -166,7 +166,7 @@ The root route redirects to `/journal`.
 The backend exposes the existing API at `/api/v1` and the newer, independently versioned API at `/api/v2`. Both versions can run side by side.
 
 - [API v1 guide](./docs/v1/README.md): existing accounts, journal, periods, reports, and templates API.
-- [API v2 guide](./docs/v2/README.md): tenant-scoped APIs, v2 improvements, routes, headers, and Postman examples.
+- [API v2 guide](./docs/v2/README.md): organizations, users and role-based access, tenant-scoped APIs, v2 improvements, routes, headers, and Postman examples.
 
 Both versions support journal posting and reversal with `Idempotency-Key`. V2 scopes these keys to the tenant and uses separate persistence collections for its accounts, journals, periods, templates, and idempotency data. Requests may include `X-Correlation-Id` for tracing.
 

@@ -10,7 +10,10 @@ export interface ToastMessage {
   title: string;
   detail: string;
   correlationId?: string;
+  durationMs?: number;
 }
+
+const ERROR_DISMISS_MS = 9000;
 
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
@@ -26,10 +29,14 @@ export class NotificationService {
   }
 
   error(detail: string, title = 'Error', correlationId?: string): void {
-    this.push('error', title, detail, correlationId);
+    this.push('error', title, detail, correlationId, ERROR_DISMISS_MS);
   }
 
   fromHttpError(err: HttpErrorResponse, fallbackTitle = 'Request Failed'): void {
+    // An expired session already sends the user back to the sign-in page.
+    if (err.status === 401) {
+      return;
+    }
     const problem = err.error as ProblemDetail | null;
     if (problem && (problem.detail || problem.title)) {
       this.error(
@@ -63,7 +70,7 @@ export class NotificationService {
     autoDismissMs?: number
   ): void {
     const id = crypto.randomUUID();
-    const toast: ToastMessage = { id, kind, title, detail, correlationId };
+    const toast: ToastMessage = { id, kind, title, detail, correlationId, durationMs: autoDismissMs };
     this.messagesSignal.update((list) => [...list, toast]);
 
     if (autoDismissMs && autoDismissMs > 0) {

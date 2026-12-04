@@ -174,4 +174,5 @@ export interface ProblemDetail {
   instance?: string;
   correlationId?: string;
   timestamp?: string;
+  code?: string;
 }

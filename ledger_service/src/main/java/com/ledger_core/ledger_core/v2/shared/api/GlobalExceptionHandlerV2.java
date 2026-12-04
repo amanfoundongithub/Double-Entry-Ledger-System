@@ -1,14 +1,17 @@
 package com.ledger_core.ledger_core.v2.shared.api;
 
 import com.ledger_core.ledger_core.shared.audit.CorrelationContext;
+import com.ledger_core.ledger_core.v2.shared.exceptions.ApiException;
 import com.ledger_core.ledger_core.v2.shared.exceptions.DomainException;
 import com.ledger_core.ledger_core.v2.shared.exceptions.ImbalancedEntryException;
 import com.ledger_core.ledger_core.v2.shared.exceptions.PeriodClosedException;
 
 import org.slf4j.MDC;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -29,6 +32,20 @@ import java.util.stream.Collectors;
         name = "RestControllerAdvisorV2"
 )
 public class GlobalExceptionHandlerV2 {
+
+    @ExceptionHandler(ApiException.class)
+    public ResponseEntity<ProblemDetail> handleApiException(ApiException ex) {
+        ProblemDetail problem = enrich(
+                ProblemDetail.forStatusAndDetail(ex.status(), ex.getMessage()),
+                ex.status().getReasonPhrase()
+        );
+        problem.setProperty("code", ex.code());
+        ResponseEntity.BodyBuilder response = ResponseEntity.status(ex.status());
+        if (ex.status() == HttpStatus.UNAUTHORIZED) {
+            response.header(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
+        }
+        return response.body(problem);
+    }
 
     @ExceptionHandler(ImbalancedEntryException.class)
     public ProblemDetail handleImbalancedEntry(ImbalancedEntryException ex) {

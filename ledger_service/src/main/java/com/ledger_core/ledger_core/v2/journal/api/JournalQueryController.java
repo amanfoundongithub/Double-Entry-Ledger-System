@@ -2,6 +2,8 @@ package com.ledger_core.ledger_core.v2.journal.api;
 
 import com.ledger_core.ledger_core.v2.journal.application.JournalQueryService;
 import com.ledger_core.ledger_core.v2.journal.domain.EntryStatus;
+import com.ledger_core.ledger_core.v2.security.Permission;
+import com.ledger_core.ledger_core.v2.security.RequiresPermission;
 import com.ledger_core.ledger_core.v2.shared.constants.HeaderConstants;
 
 import org.springframework.data.domain.Page;
@@ -25,6 +27,7 @@ import java.util.List;
  * @version 2.1.1
  */
 @RestController
+@RequiresPermission(Permission.JOURNAL_READ)
 @RequestMapping("/api/v2/journal-entries")
 public class JournalQueryController {
 

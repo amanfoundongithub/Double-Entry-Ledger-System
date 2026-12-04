@@ -5,7 +5,22 @@
     "description": "Postman collection for all account v2 endpoints. Run Create account first; it stores accountId and accountCode for subsequent requests. Configure baseUrl and tenantId before running.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
   "variable": [
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
     {
       "key": "baseUrl",
       "value": "http://localhost:5555",

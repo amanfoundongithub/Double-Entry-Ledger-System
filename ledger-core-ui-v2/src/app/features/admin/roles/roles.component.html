@@ -1,0 +1,56 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Administration</p>
+      <h1>Roles & access</h1>
+      <p>Roles bundle permissions. A user can hold several roles and receives the union of their permissions.</p>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="grid role-grid"><span class="skeleton card-skel"></span><span class="skeleton card-skel"></span><span class="skeleton card-skel"></span></div>
+  } @else {
+    <div class="grid role-grid stagger">
+      @for (role of visibleRoles(); track role.name; let i = $index) {
+        <article class="card is-interactive role-card" [style.--i]="i">
+          <div class="role-top">
+            <span class="kpi-icon"><app-icon name="shield" /></span>
+            @if (myRoles().has(role.name)) { <span class="badge success dot">Your role</span> }
+          </div>
+          <h3>{{ role.label }}</h3>
+          <p>{{ role.description }}</p>
+          <span class="badge">{{ role.permissions.length }} permissions</span>
+        </article>
+      }
+    </div>
+
+    <article class="card flush mt-20">
+      <div class="card-heading"><div><p class="eyebrow">Permission matrix</p><h3>What each role can do</h3></div></div>
+      <div class="table-wrap">
+        <table class="table matrix">
+          <thead>
+            <tr>
+              <th>Permission</th>
+              @for (role of visibleRoles(); track role.name) { <th>{{ role.label }}</th> }
+            </tr>
+          </thead>
+          <tbody>
+            @for (group of relevantGroups(); track group.title) {
+              <tr class="group-row"><td [attr.colspan]="visibleRoles().length + 1">{{ group.title }}</td></tr>
+              @for (permission of group.permissions; track permission.id; let i = $index) {
+                <tr>
+                  <td>{{ permission.label }}<small class="mono">{{ permission.id }}</small></td>
+                  @for (role of visibleRoles(); track role.name) {
+                    <td>
+                      @if (has(role, permission.id)) { <span class="yes" [style.--i]="i"><app-icon name="check" [size]="18" /></span> } @else { <span class="no">—</span> }
+                    </td>
+                  }
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </article>
+  }
+</section>

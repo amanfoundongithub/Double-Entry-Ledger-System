@@ -6,7 +6,8 @@ import org.springframework.test.context.ActiveProfiles;
 
 @SpringBootTest(properties = {
         "MONGODB_URI=mongodb://localhost:27017/ledger_test",
-        "MONGODB_AUTO_INDEX_CREATION=false"
+        "MONGODB_AUTO_INDEX_CREATION=false",
+        "ledger-core.security.bootstrap.enabled=false"
 })
 @ActiveProfiles("test")
 class LedgerCoreApplicationTests {

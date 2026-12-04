@@ -1,0 +1,49 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Administration</p>
+      <h1>Audit trail</h1>
+      <p>Sign-ins, lockouts, role changes and every administrative action, newest first.</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn secondary" (click)="load(page())" [disabled]="loading()"><app-icon name="refresh" [size]="18" /> Refresh</button>
+    </div>
+  </header>
+
+  <article class="card flush">
+    <div class="card-heading toolbar">
+      <label class="field inline">Event type
+        <select class="select" aria-label="Filter by event type" [ngModel]="action()" (ngModelChange)="setAction($event)">
+          <option value="">All events</option>
+          @for (item of actions; track item) { <option [value]="item">{{ label(item) }}</option> }
+        </select>
+      </label>
+      <span class="muted">{{ totalElements() }} events</span>
+    </div>
+
+    @if (loading()) {
+      <div class="skeleton-rows"><span class="skeleton sk-row"></span><span class="skeleton sk-row"></span><span class="skeleton sk-row"></span><span class="skeleton sk-row"></span></div>
+    } @else if (events().length === 0) {
+      <div class="empty"><span class="empty-icon"><app-icon name="audit" /></span><strong>No events recorded</strong><span>Activity will show up here as people use the ledger.</span></div>
+    } @else {
+      <ul class="activity">
+        @for (event of events(); track event.id; let i = $index) {
+          <li [style.--i]="i">
+            <span class="kpi-icon-sm" [class]="'kpi-icon-sm ' + tone(event.action)"><app-icon [name]="icon(event.action)" [size]="17" /></span>
+            <div class="activity-main">
+              <strong>{{ label(event.action) }}</strong>
+              <span>{{ event.actor }}@if (event.detail) { · {{ event.detail }} }</span>
+            </div>
+            <span class="badge" [class]="'badge ' + tone(event.action)">{{ event.targetType || 'EVENT' }}</span>
+            <time class="muted when" [attr.datetime]="event.timestamp">{{ event.timestamp | date: 'medium' }}</time>
+          </li>
+        }
+      </ul>
+      <div class="pager">
+        <button type="button" class="btn secondary sm" [disabled]="page() === 0 || loading()" (click)="load(page() - 1)">Previous</button>
+        <span class="muted">Page {{ page() + 1 }} of {{ totalPages() || 1 }}</span>
+        <button type="button" class="btn secondary sm" [disabled]="page() + 1 >= totalPages() || loading()" (click)="load(page() + 1)">Next</button>
+      </div>
+    }
+  </article>
+</section>
